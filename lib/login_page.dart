@@ -1,10 +1,10 @@
 import 'dart:async';
-import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'main.dart'; // Rujukan instance 'supabase'
 import 'web_push_service.dart';
+import 'app_theme.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -192,7 +192,7 @@ class _LoginPageState extends State<LoginPage> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(text),
-        backgroundColor: const Color(0xFF00B4D8),
+        backgroundColor: AppColors.primary,
         behavior: SnackBarBehavior.floating,
       ),
     );
@@ -206,27 +206,23 @@ class _LoginPageState extends State<LoginPage> {
         child: Container(
           padding: const EdgeInsets.symmetric(vertical: 12),
           decoration: BoxDecoration(
-            color: selected
-                ? const Color(0xFF00B4D8).withValues(alpha: 0.25)
-                : Colors.black.withValues(alpha: 0.25),
+            color: selected ? AppColors.primarySoft : AppColors.fieldFill,
             borderRadius: BorderRadius.circular(12),
             border: Border.all(
-              color: selected
-                  ? const Color(0xFF00B4D8)
-                  : Colors.white.withValues(alpha: 0.15),
+              color: selected ? AppColors.primary : AppColors.border,
               width: selected ? 1.5 : 1,
             ),
           ),
           child: Column(
             children: [
               Icon(icon,
-                  color: selected ? const Color(0xFF00B4D8) : Colors.white54),
+                  color: selected ? AppColors.primary : AppColors.inkMuted),
               const SizedBox(height: 4),
               Text(
                 label,
                 style: TextStyle(
-                  color: selected ? Colors.white : Colors.white54,
-                  fontWeight: selected ? FontWeight.bold : FontWeight.normal,
+                  color: selected ? AppColors.primaryDeep : AppColors.inkSoft,
+                  fontWeight: selected ? FontWeight.bold : FontWeight.w500,
                   fontSize: 13,
                 ),
               ),
@@ -250,20 +246,20 @@ class _LoginPageState extends State<LoginPage> {
       keyboardType: keyboardType,
       inputFormatters: formatters,
       obscureText: obscure,
-      style: const TextStyle(color: Colors.white),
+      style: const TextStyle(color: AppColors.ink, fontSize: 15),
       decoration: InputDecoration(
         labelText: label,
-        labelStyle: const TextStyle(color: Color(0xFF00B4D8)),
-        prefixIcon: Icon(icon, color: const Color(0xFF00B4D8)),
+        labelStyle: const TextStyle(color: AppColors.inkSoft),
+        prefixIcon: Icon(icon, color: AppColors.primary),
         filled: true,
-        fillColor: Colors.black.withValues(alpha: 0.25),
+        fillColor: AppColors.fieldFill,
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.15)),
+          borderSide: const BorderSide(color: AppColors.border),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: Color(0xFF00B4D8)),
+          borderSide: const BorderSide(color: AppColors.primary),
         ),
       ),
     );
@@ -276,8 +272,9 @@ class _LoginPageState extends State<LoginPage> {
       child: ElevatedButton(
         onPressed: onPressed,
         style: ElevatedButton.styleFrom(
-          backgroundColor: const Color(0xFF00B4D8),
-          foregroundColor: Colors.white,
+          backgroundColor: AppColors.primary,
+          foregroundColor: AppColors.onPrimary,
+          elevation: 0,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
           ),
@@ -287,7 +284,7 @@ class _LoginPageState extends State<LoginPage> {
                 width: 20,
                 height: 20,
                 child: CircularProgressIndicator(
-                    color: Colors.white, strokeWidth: 2),
+                    color: AppColors.onPrimary, strokeWidth: 2),
               )
             : Text(label, style: const TextStyle(fontWeight: FontWeight.bold)),
       ),
@@ -299,16 +296,23 @@ class _LoginPageState extends State<LoginPage> {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        const Icon(
-          Icons.medication_liquid_rounded,
-          size: 64,
-          color: Color(0xFF00B4D8),
+        Container(
+          padding: const EdgeInsets.all(16),
+          decoration: const BoxDecoration(
+            color: AppColors.primarySoft,
+            shape: BoxShape.circle,
+          ),
+          child: const Icon(
+            Icons.medication_liquid_rounded,
+            size: 48,
+            color: AppColors.primary,
+          ),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 14),
         const Text(
           'SmartDispense AI',
           style: TextStyle(
-            color: Colors.white,
+            color: AppColors.ink,
             fontSize: 24,
             fontWeight: FontWeight.bold,
           ),
@@ -316,7 +320,7 @@ class _LoginPageState extends State<LoginPage> {
         const SizedBox(height: 4),
         Text(
           _isSignUp ? 'Daftar Akaun Baharu' : 'Log Masuk Akses Dispenser',
-          style: const TextStyle(color: Colors.white60, fontSize: 13),
+          style: const TextStyle(color: AppColors.inkMuted, fontSize: 13),
         ),
         const SizedBox(height: 28),
         if (_isSignUp) ...[
@@ -380,7 +384,10 @@ class _LoginPageState extends State<LoginPage> {
             _isSignUp
                 ? 'Sudah ada akaun? Log Masuk'
                 : 'Belum ada akaun? Daftar Sini',
-            style: const TextStyle(color: Color(0xFF00B4D8)),
+            style: const TextStyle(
+              color: AppColors.primaryDeep,
+              fontWeight: FontWeight.w600,
+            ),
           ),
         ),
       ],
@@ -393,16 +400,23 @@ class _LoginPageState extends State<LoginPage> {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        const Icon(
-          Icons.mark_email_unread_outlined,
-          size: 64,
-          color: Color(0xFF00B4D8),
+        Container(
+          padding: const EdgeInsets.all(16),
+          decoration: const BoxDecoration(
+            color: AppColors.primarySoft,
+            shape: BoxShape.circle,
+          ),
+          child: const Icon(
+            Icons.mark_email_unread_outlined,
+            size: 48,
+            color: AppColors.primary,
+          ),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 14),
         const Text(
           'Sahkan E-mel Anda',
           style: TextStyle(
-            color: Colors.white,
+            color: AppColors.ink,
             fontSize: 22,
             fontWeight: FontWeight.bold,
           ),
@@ -411,7 +425,7 @@ class _LoginPageState extends State<LoginPage> {
         Text(
           'Kami telah menghantar kod pengesahan ke\n$email',
           textAlign: TextAlign.center,
-          style: const TextStyle(color: Colors.white60, fontSize: 13),
+          style: const TextStyle(color: AppColors.inkMuted, fontSize: 13),
         ),
         const SizedBox(height: 24),
         TextField(
@@ -423,24 +437,24 @@ class _LoginPageState extends State<LoginPage> {
             LengthLimitingTextInputFormatter(10),
           ],
           style: const TextStyle(
-            color: Colors.white,
+            color: AppColors.ink,
             fontSize: 28,
             fontWeight: FontWeight.bold,
             letterSpacing: 8,
           ),
           decoration: InputDecoration(
             hintText: '------',
-            hintStyle: const TextStyle(color: Colors.white24, letterSpacing: 8),
+            hintStyle: const TextStyle(
+                color: AppColors.inkFaint, letterSpacing: 8),
             filled: true,
-            fillColor: Colors.black.withValues(alpha: 0.25),
+            fillColor: AppColors.fieldFill,
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
-              borderSide:
-                  BorderSide(color: Colors.white.withValues(alpha: 0.15)),
+              borderSide: const BorderSide(color: AppColors.border),
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
-              borderSide: const BorderSide(color: Color(0xFF00B4D8)),
+              borderSide: const BorderSide(color: AppColors.primary),
             ),
           ),
           onSubmitted: (_) => _isLoading ? null : _verifyCode(),
@@ -456,8 +470,9 @@ class _LoginPageState extends State<LoginPage> {
                 : 'Hantar semula kod',
             style: TextStyle(
               color: _resendCooldown > 0
-                  ? Colors.white38
-                  : const Color(0xFF00B4D8),
+                  ? AppColors.inkFaint
+                  : AppColors.primaryDeep,
+              fontWeight: FontWeight.w600,
             ),
           ),
         ),
@@ -471,7 +486,7 @@ class _LoginPageState extends State<LoginPage> {
           },
           child: const Text(
             'Kembali ke Log Masuk',
-            style: TextStyle(color: Colors.white54),
+            style: TextStyle(color: AppColors.inkMuted),
           ),
         ),
       ],
@@ -481,36 +496,20 @@ class _LoginPageState extends State<LoginPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Container(
-        width: double.infinity,
-        height: double.infinity,
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            colors: [Color(0xFF0F172A), Color(0xFF1E293B), Color(0xFF0284C7)],
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-          ),
-        ),
-        child: SafeArea(
-          child: Center(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.all(24.0),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(24),
-                child: BackdropFilter(
-                  filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
-                  child: Container(
-                    padding: const EdgeInsets.all(24),
-                    decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.08),
-                      borderRadius: BorderRadius.circular(24),
-                      border: Border.all(
-                        color: Colors.white.withValues(alpha: 0.18),
-                        width: 1.5,
-                      ),
-                    ),
-                    child: _awaitingCode ? _buildCodeStep() : _buildAuthForm(),
-                  ),
+      backgroundColor: AppColors.bg,
+      body: SafeArea(
+        child: Center(
+          child: SmoothScrollView(
+            padding: const EdgeInsets.all(24.0),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 440),
+              child: FadeSlideIn(
+                index: 0,
+                child: AppCard(
+                  lift: false,
+                  radius: 24,
+                  padding: const EdgeInsets.all(24),
+                  child: _awaitingCode ? _buildCodeStep() : _buildAuthForm(),
                 ),
               ),
             ),

@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:ui';
 import 'package:flutter/foundation.dart'; // Ditambah untuk semakan kIsWeb
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -20,6 +19,7 @@ import 'notification_service.dart';
 import 'alarm_screen.dart';
 import 'caregiver_dashboard.dart';
 import 'emergency_sheet.dart';
+import 'app_theme.dart';
 
 // Global instance Supabase & Navigator Key
 final supabase = Supabase.instance.client;
@@ -92,22 +92,14 @@ class MyApp extends StatelessWidget {
       routes: {
         '/alarm': (context) => const AlarmScreen(),
       },
-      theme: ThemeData(
-        brightness: Brightness.dark,
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xFF00B4D8),
-          brightness: Brightness.dark,
-        ),
-        useMaterial3: true,
-        scaffoldBackgroundColor: const Color(0xFF0B1120),
-      ),
+      theme: AppTheme.light(),
       home: StreamBuilder<AuthState>(
         stream: supabase.auth.onAuthStateChange,
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
             return const Scaffold(
               body: Center(
-                child: CircularProgressIndicator(color: Color(0xFF00B4D8)),
+                child: CircularProgressIndicator(color: AppColors.primary),
               ),
             );
           }
@@ -158,7 +150,7 @@ class _RoleGateState extends State<RoleGate> {
         if (!snapshot.hasData) {
           return const Scaffold(
             body: Center(
-              child: CircularProgressIndicator(color: Color(0xFF00B4D8)),
+              child: CircularProgressIndicator(color: AppColors.primary),
             ),
           );
         }
@@ -274,107 +266,101 @@ class _DashboardScreenState extends State<DashboardScreen> {
       builder: (context) {
         return Dialog(
           backgroundColor: Colors.transparent,
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(24),
-            child: BackdropFilter(
-              filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
-              child: Container(
-                padding: const EdgeInsets.all(24),
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(24),
-                  border: Border.all(
-                    color: Colors.white.withValues(alpha: 0.25),
-                    width: 1.5,
+          child: Container(
+            padding: const EdgeInsets.all(24),
+            decoration: BoxDecoration(
+              color: AppColors.surface,
+              borderRadius: BorderRadius.circular(24),
+              border: Border.all(color: AppColors.border),
+              boxShadow: AppColors.hoverShadow,
+            ),
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Text(
+                    'Edit Patient Profile',
+                    style: TextStyle(
+                      color: AppColors.ink,
+                      fontSize: 20,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
-                ),
-                child: SingleChildScrollView(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
+                  const SizedBox(height: 16),
+                  _buildProfileTextField(nameController, 'Full Name'),
+                  const SizedBox(height: 12),
+                  _buildProfileTextField(phoneController, 'User Phone Number'),
+                  const SizedBox(height: 12),
+                  _buildProfileTextField(ageGenderController, 'Age / Gender'),
+                  const SizedBox(height: 12),
+                  _buildProfileTextField(contactController, 'Emergency Contact'),
+                  const SizedBox(height: 12),
+                  _buildProfileTextField(doctorController, 'Attending Doctor'),
+                  const SizedBox(height: 12),
+                  _buildProfileTextField(conditionsController, 'Medical Conditions'),
+                  const SizedBox(height: 20),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.end,
                     children: [
-                      const Text(
-                        'Edit Patient Profile',
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 20,
-                          fontWeight: FontWeight.bold,
-                        ),
+                      TextButton(
+                        onPressed: () => Navigator.pop(context),
+                        child: const Text('CANCEL',
+                            style: TextStyle(color: AppColors.inkMuted)),
                       ),
-                      const SizedBox(height: 16),
-                      _buildGlassTextField(nameController, 'Full Name'),
-                      const SizedBox(height: 12),
-                      _buildGlassTextField(phoneController, 'User Phone Number'),
-                      const SizedBox(height: 12),
-                      _buildGlassTextField(ageGenderController, 'Age / Gender'),
-                      const SizedBox(height: 12),
-                      _buildGlassTextField(contactController, 'Emergency Contact'),
-                      const SizedBox(height: 12),
-                      _buildGlassTextField(doctorController, 'Attending Doctor'),
-                      const SizedBox(height: 12),
-                      _buildGlassTextField(conditionsController, 'Medical Conditions'),
-                      const SizedBox(height: 20),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.end,
-                        children: [
-                          TextButton(
-                            onPressed: () => Navigator.pop(context),
-                            child: const Text('CANCEL', style: TextStyle(color: Colors.white60)),
+                      const SizedBox(width: 8),
+                      ElevatedButton(
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: AppColors.primary,
+                          foregroundColor: AppColors.onPrimary,
+                          elevation: 0,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
                           ),
-                          const SizedBox(width: 8),
-                          ElevatedButton(
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: const Color(0xFF00B4D8).withValues(alpha: 0.8),
-                              foregroundColor: Colors.white,
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                            ),
-                            onPressed: () async {
-                              final name = nameController.text.trim();
-                              final phone = phoneController.text.trim();
-                              final ageGender = ageGenderController.text.trim();
-                              final contact = contactController.text.trim();
-                              final doctor = doctorController.text.trim();
-                              final conditions = conditionsController.text.trim();
+                        ),
+                        onPressed: () async {
+                          final name = nameController.text.trim();
+                          final phone = phoneController.text.trim();
+                          final ageGender = ageGenderController.text.trim();
+                          final contact = contactController.text.trim();
+                          final doctor = doctorController.text.trim();
+                          final conditions = conditionsController.text.trim();
 
-                              setState(() {
-                                _patientName = name;
-                                _phoneNumber = phone;
-                                _patientAgeGender = ageGender;
-                                _emergencyContact = contact;
-                                _attendingDoctor = doctor;
-                                _medicalConditions = conditions;
+                          setState(() {
+                            _patientName = name;
+                            _phoneNumber = phone;
+                            _patientAgeGender = ageGender;
+                            _emergencyContact = contact;
+                            _attendingDoctor = doctor;
+                            _medicalConditions = conditions;
+                          });
+
+                          final user = supabase.auth.currentUser;
+                          if (user != null) {
+                            try {
+                              await supabase.from('profiles').upsert({
+                                'id': user.id,
+                                'full_name': name,
+                                'phone_number': phone,
+                                'age_gender': ageGender,
+                                'emergency_contact': contact,
+                                'attending_doctor': doctor,
+                                'medical_conditions': conditions,
+                                'updated_at': DateTime.now().toIso8601String(),
                               });
+                            } catch (e) {
+                              debugPrint("Error saving profile: $e");
+                            }
+                          }
 
-                              final user = supabase.auth.currentUser;
-                              if (user != null) {
-                                try {
-                                  await supabase.from('profiles').upsert({
-                                    'id': user.id,
-                                    'full_name': name,
-                                    'phone_number': phone,
-                                    'age_gender': ageGender,
-                                    'emergency_contact': contact,
-                                    'attending_doctor': doctor,
-                                    'medical_conditions': conditions,
-                                    'updated_at': DateTime.now().toIso8601String(),
-                                  });
-                                } catch (e) {
-                                  debugPrint("Error saving profile: $e");
-                                }
-                              }
-
-                              if (context.mounted) {
-                                Navigator.pop(context);
-                              }
-                            },
-                            child: const Text('SAVE'),
-                          ),
-                        ],
-                      )
+                          if (context.mounted) {
+                            Navigator.pop(context);
+                          }
+                        },
+                        child: const Text('SAVE'),
+                      ),
                     ],
-                  ),
-                ),
+                  )
+                ],
               ),
             ),
           ),
@@ -383,22 +369,22 @@ class _DashboardScreenState extends State<DashboardScreen> {
     );
   }
 
-  Widget _buildGlassTextField(TextEditingController controller, String label) {
+  Widget _buildProfileTextField(TextEditingController controller, String label) {
     return TextField(
       controller: controller,
-      style: const TextStyle(color: Colors.white, fontSize: 14),
+      style: const TextStyle(color: AppColors.ink, fontSize: 14),
       decoration: InputDecoration(
         labelText: label,
-        labelStyle: const TextStyle(color: Color(0xFF00B4D8)),
+        labelStyle: const TextStyle(color: AppColors.inkSoft),
         filled: true,
-        fillColor: Colors.black.withValues(alpha: 0.25),
+        fillColor: AppColors.fieldFill,
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.15)),
+          borderSide: const BorderSide(color: AppColors.border),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: Color(0xFF00B4D8)),
+          borderSide: const BorderSide(color: AppColors.primary),
         ),
       ),
     );
@@ -411,7 +397,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
     if (_isLoadingProfile) {
       return const Scaffold(
         body: Center(
-          child: CircularProgressIndicator(color: Color(0xFF00B4D8)),
+          child: CircularProgressIndicator(color: AppColors.primary),
         ),
       );
     }
@@ -449,13 +435,13 @@ class _DashboardScreenState extends State<DashboardScreen> {
         decoration: BoxDecoration(
           shape: BoxShape.circle,
           gradient: const LinearGradient(
-            colors: [Color(0xFF00B4D8), Color(0xFF0077B6)],
+            colors: [AppColors.primary, AppColors.primaryDeep],
           ),
           boxShadow: [
             BoxShadow(
-              color: const Color(0xFF00B4D8).withValues(alpha: 0.5),
-              blurRadius: 12,
-              spreadRadius: 2,
+              color: AppColors.primary.withValues(alpha: 0.35),
+              blurRadius: 14,
+              offset: const Offset(0, 6),
             ),
           ],
         ),
@@ -477,13 +463,13 @@ class _DashboardScreenState extends State<DashboardScreen> {
           elevation: 0,
           child: const Icon(
             Icons.auto_awesome,
-            color: Colors.white,
+            color: AppColors.onPrimary,
             size: 26,
           ),
         ),
       ),
       floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
-      bottomNavigationBar: _buildGlassQuickNavBar(),
+      bottomNavigationBar: _buildQuickNavBar(),
     );
   }
 
@@ -491,159 +477,174 @@ class _DashboardScreenState extends State<DashboardScreen> {
     return Container(
       width: double.infinity,
       height: double.infinity,
-      decoration: const BoxDecoration(
-        gradient: LinearGradient(
-          colors: [Color(0xFF0F172A), Color(0xFF1E293B), Color(0xFF0284C7)],
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-        ),
-      ),
+      color: AppColors.bg,
       child: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.only(top: 20, left: 16, right: 16, bottom: 20),
+        child: SmoothScrollView(
+          padding:
+              const EdgeInsets.only(top: 20, left: 16, right: 16, bottom: 20),
           child: Column(
             children: [
-              Column(
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(4),
-                    decoration: const BoxDecoration(
-                      color: Colors.white24,
-                      shape: BoxShape.circle,
-                    ),
-                    child: const CircleAvatar(
-                      radius: 40,
-                      backgroundColor: Color(0xFF00B4D8),
-                      child: Icon(Icons.person, size: 48, color: Colors.white),
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  Text(
-                    _patientName.trim().isEmpty ? 'PATIENT' : _patientName.toUpperCase(),
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.white,
-                      letterSpacing: 0.5,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    _patientAgeGender.trim().isEmpty
-                        ? (user?.email ?? 'user@example.com')
-                        : '${user?.email ?? 'user@example.com'} | $_patientAgeGender',
-                    style: const TextStyle(
-                      fontSize: 12,
-                      color: Colors.white70,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF00B4D8).withValues(alpha: 0.25),
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: const Color(0xFF00B4D8), width: 0.8),
-                    ),
-                    child: const Text(
-                      'DISPENSER CONNECTED',
-                      style: TextStyle(
-                        fontSize: 10,
-                        fontWeight: FontWeight.bold,
-                        color: Color(0xFF00B4D8),
-                        letterSpacing: 0.8,
+              FadeSlideIn(
+                index: 0,
+                child: Column(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(4),
+                      decoration: const BoxDecoration(
+                        color: AppColors.primarySoft,
+                        shape: BoxShape.circle,
+                      ),
+                      child: const CircleAvatar(
+                        radius: 40,
+                        backgroundColor: AppColors.primary,
+                        child: Icon(Icons.person,
+                            size: 48, color: AppColors.onPrimary),
                       ),
                     ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 24),
-              _buildGlassContainer(
-                padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 12),
-                child: GridView.count(
-                  shrinkWrap: true,
-                  physics: const NeverScrollableScrollPhysics(),
-                  crossAxisCount: 4,
-                  mainAxisSpacing: 16,
-                  crossAxisSpacing: 8,
-                  childAspectRatio: 0.82,
-                  children: [
-                    _buildGridMenuItem(
-                      icon: Icons.add_circle_outline_rounded,
-                      label: 'Add Med',
-                      badgeText: 'NEW',
-                      onTap: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) => const AddMedicationPage(),
-                          ),
-                        );
-                      },
+                    const SizedBox(height: 12),
+                    Text(
+                      _patientName.trim().isEmpty
+                          ? 'PATIENT'
+                          : _patientName.toUpperCase(),
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                        color: AppColors.ink,
+                        letterSpacing: 0.5,
+                      ),
                     ),
-                    _buildGridMenuItem(
-                      icon: Icons.view_carousel_rounded,
-                      label: 'Cartridges',
-                      onTap: () => _onTabTapped(1),
+                    const SizedBox(height: 4),
+                    Text(
+                      _patientAgeGender.trim().isEmpty
+                          ? (user?.email ?? 'user@example.com')
+                          : '${user?.email ?? 'user@example.com'} | $_patientAgeGender',
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: AppColors.inkSoft,
+                      ),
                     ),
-                    _buildGridMenuItem(
-                      icon: Icons.shield_outlined,
-                      label: 'Safety AI',
-                      badgeText: 'CHECK',
-                      onTap: () => _onTabTapped(2),
-                    ),
-                    _buildGridMenuItem(
-                      icon: Icons.history_rounded,
-                      label: 'Pill Logs',
-                      onTap: () {
-                        showModalBottomSheet(
-                          context: context,
-                          isScrollControlled: true,
-                          backgroundColor: Colors.transparent,
-                          builder: (context) => const PillLogsSheet(),
-                        );
-                      },
-                    ),
-                    _buildGridMenuItem(
-                      icon: Icons.alarm_rounded,
-                      label: 'Schedules',
-                      onTap: () => _onTabTapped(2),
-                    ),
-                    _buildGridMenuItem(
-                      icon: Icons.local_hospital_rounded,
-                      label: 'Emergency',
-                      onTap: () {
-                        showModalBottomSheet(
-                          context: context,
-                          isScrollControlled: true,
-                          backgroundColor: Colors.transparent,
-                          builder: (context) => EmergencySheet(
-                            emergencyContact: _emergencyContact,
-                            attendingDoctor: _attendingDoctor,
-                            medicalConditions: _medicalConditions,
-                          ),
-                        );
-                      },
-                    ),
-                    _buildGridMenuItem(
-                      icon: Icons.person_outline_rounded,
-                      label: 'Profile',
-                      onTap: () => _onTabTapped(3),
-                    ),
-                    _buildGridMenuItem(
-                      icon: Icons.settings_outlined,
-                      label: 'Settings',
-                      onTap: () => _onTabTapped(4),
+                    const SizedBox(height: 8),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 10, vertical: 3),
+                      decoration: BoxDecoration(
+                        color: AppColors.primarySoft,
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(
+                          color: AppColors.primary.withValues(alpha: 0.35),
+                        ),
+                      ),
+                      child: const Text(
+                        'DISPENSER CONNECTED',
+                        style: TextStyle(
+                          fontSize: 10,
+                          fontWeight: FontWeight.bold,
+                          color: AppColors.primaryDeep,
+                          letterSpacing: 0.8,
+                        ),
+                      ),
                     ),
                   ],
                 ),
               ),
+              const SizedBox(height: 24),
+              FadeSlideIn(
+                index: 1,
+                child: AppCard(
+                  lift: false,
+                  padding:
+                      const EdgeInsets.symmetric(vertical: 20, horizontal: 12),
+                  child: GridView.count(
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    crossAxisCount: 4,
+                    mainAxisSpacing: 16,
+                    crossAxisSpacing: 8,
+                    childAspectRatio: 0.82,
+                    children: [
+                      _buildGridMenuItem(
+                        icon: Icons.add_circle_outline_rounded,
+                        label: 'Add Med',
+                        badgeText: 'NEW',
+                        onTap: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) => const AddMedicationPage(),
+                            ),
+                          );
+                        },
+                      ),
+                      _buildGridMenuItem(
+                        icon: Icons.view_carousel_rounded,
+                        label: 'Cartridges',
+                        onTap: () => _onTabTapped(1),
+                      ),
+                      _buildGridMenuItem(
+                        icon: Icons.shield_outlined,
+                        label: 'Safety AI',
+                        badgeText: 'CHECK',
+                        onTap: () => _onTabTapped(2),
+                      ),
+                      _buildGridMenuItem(
+                        icon: Icons.history_rounded,
+                        label: 'Pill Logs',
+                        onTap: () {
+                          showModalBottomSheet(
+                            context: context,
+                            isScrollControlled: true,
+                            backgroundColor: Colors.transparent,
+                            builder: (context) => const PillLogsSheet(),
+                          );
+                        },
+                      ),
+                      _buildGridMenuItem(
+                        icon: Icons.alarm_rounded,
+                        label: 'Schedules',
+                        onTap: () => _onTabTapped(2),
+                      ),
+                      _buildGridMenuItem(
+                        icon: Icons.local_hospital_rounded,
+                        label: 'Emergency',
+                        iconColor: AppColors.danger,
+                        iconBgColor: AppColors.danger.withValues(alpha: 0.12),
+                        onTap: () {
+                          showModalBottomSheet(
+                            context: context,
+                            isScrollControlled: true,
+                            backgroundColor: Colors.transparent,
+                            builder: (context) => EmergencySheet(
+                              emergencyContact: _emergencyContact,
+                              attendingDoctor: _attendingDoctor,
+                              medicalConditions: _medicalConditions,
+                            ),
+                          );
+                        },
+                      ),
+                      _buildGridMenuItem(
+                        icon: Icons.person_outline_rounded,
+                        label: 'Profile',
+                        onTap: () => _onTabTapped(3),
+                      ),
+                      _buildGridMenuItem(
+                        icon: Icons.settings_outlined,
+                        label: 'Settings',
+                        onTap: () => _onTabTapped(4),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
               const SizedBox(height: 20),
               // Kad dos seterusnya: sync terus dengan jadual 'medications'
-              _buildGlassContainer(
-                borderColor: const Color(0xFF00B4D8).withValues(alpha: 0.5),
-                child: const NextDoseCard(),
+              FadeSlideIn(
+                index: 2,
+                child: AppCard(
+                  lift: false,
+                  borderColor: AppColors.primary.withValues(alpha: 0.35),
+                  child: const NextDoseCard(),
+                ),
               ),
             ],
           ),
@@ -657,10 +658,14 @@ class _DashboardScreenState extends State<DashboardScreen> {
     required String label,
     required VoidCallback onTap,
     String? badgeText,
+    Color? iconColor,
+    Color? iconBgColor,
   }) {
-    return InkWell(
+    final fg = iconColor ?? AppColors.primary;
+    final bg = iconBgColor ?? AppColors.primarySoft;
+
+    return HoverScale(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(12),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
@@ -671,28 +676,29 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 width: 48,
                 height: 48,
                 decoration: BoxDecoration(
-                  color: const Color(0xFF00B4D8).withValues(alpha: 0.15),
+                  color: bg,
                   borderRadius: BorderRadius.circular(14),
                   border: Border.all(
-                    color: const Color(0xFF00B4D8).withValues(alpha: 0.4),
+                    color: fg.withValues(alpha: 0.25),
                   ),
                 ),
-                child: Icon(icon, color: const Color(0xFF00B4D8), size: 24),
+                child: Icon(icon, color: fg, size: 24),
               ),
               if (badgeText != null)
                 Positioned(
                   top: -6,
                   right: -6,
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
                     decoration: BoxDecoration(
-                      color: Colors.redAccent,
+                      color: AppColors.danger,
                       borderRadius: BorderRadius.circular(6),
                     ),
                     child: Text(
                       badgeText,
                       style: const TextStyle(
-                        color: Colors.white,
+                        color: AppColors.onPrimary,
                         fontSize: 8,
                         fontWeight: FontWeight.bold,
                       ),
@@ -706,9 +712,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
             label,
             textAlign: TextAlign.center,
             style: const TextStyle(
-              color: Colors.white,
+              color: AppColors.ink,
               fontSize: 11,
-              fontWeight: FontWeight.w500,
+              fontWeight: FontWeight.w600,
             ),
           ),
         ],
@@ -716,31 +722,30 @@ class _DashboardScreenState extends State<DashboardScreen> {
     );
   }
 
-  Widget _buildGlassQuickNavBar() {
-    return ClipRRect(
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
-        child: Container(
-          decoration: BoxDecoration(
-            color: Colors.black.withValues(alpha: 0.4),
-            border: Border(
-              top: BorderSide(color: Colors.white.withValues(alpha: 0.15)),
-            ),
-          ),
-          child: SafeArea(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceAround,
-                children: [
-                  _buildNavTabButton(index: 0, icon: Icons.home_rounded, label: 'Home'),
-                  _buildNavTabButton(index: 1, icon: Icons.view_carousel_rounded, label: 'Slots'),
-                  _buildNavTabButton(index: 2, icon: Icons.security_rounded, label: 'Safety'),
-                  _buildNavTabButton(index: 3, icon: Icons.person_rounded, label: 'Profile'),
-                  _buildNavTabButton(index: 4, icon: Icons.settings_rounded, label: 'Settings'),
-                ],
-              ),
-            ),
+  Widget _buildQuickNavBar() {
+    return Container(
+      decoration: const BoxDecoration(
+        color: AppColors.surface,
+        border: Border(top: BorderSide(color: AppColors.border)),
+        boxShadow: AppColors.softShadow,
+      ),
+      child: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceAround,
+            children: [
+              _buildNavTabButton(
+                  index: 0, icon: Icons.home_rounded, label: 'Home'),
+              _buildNavTabButton(
+                  index: 1, icon: Icons.view_carousel_rounded, label: 'Slots'),
+              _buildNavTabButton(
+                  index: 2, icon: Icons.security_rounded, label: 'Safety'),
+              _buildNavTabButton(
+                  index: 3, icon: Icons.person_rounded, label: 'Profile'),
+              _buildNavTabButton(
+                  index: 4, icon: Icons.settings_rounded, label: 'Settings'),
+            ],
           ),
         ),
       ),
@@ -760,12 +765,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
         decoration: BoxDecoration(
-          color: isSelected
-              ? const Color(0xFF00B4D8).withValues(alpha: 0.25)
-              : Colors.transparent,
+          color: isSelected ? AppColors.primarySoft : Colors.transparent,
           borderRadius: BorderRadius.circular(12),
           border: isSelected
-              ? Border.all(color: const Color(0xFF00B4D8).withValues(alpha: 0.6))
+              ? Border.all(color: AppColors.primary.withValues(alpha: 0.35))
               : null,
         ),
         child: Column(
@@ -773,44 +776,19 @@ class _DashboardScreenState extends State<DashboardScreen> {
           children: [
             Icon(
               icon,
-              color: isSelected ? const Color(0xFF00B4D8) : Colors.white60,
+              color: isSelected ? AppColors.primary : AppColors.inkMuted,
               size: 20,
             ),
             const SizedBox(height: 2),
             Text(
               label,
               style: TextStyle(
-                color: isSelected ? Colors.white : Colors.white60,
-                fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                color: isSelected ? AppColors.primaryDeep : AppColors.inkMuted,
+                fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
                 fontSize: 10,
               ),
             ),
           ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildGlassContainer({
-    required Widget child,
-    Color? borderColor,
-    EdgeInsetsGeometry? padding,
-  }) {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(20),
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
-        child: Container(
-          padding: padding ?? const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.08),
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(
-              color: borderColor ?? Colors.white.withValues(alpha: 0.18),
-              width: 1.5,
-            ),
-          ),
-          child: child,
         ),
       ),
     );
@@ -966,7 +944,7 @@ class _NextDoseCardState extends State<NextDoseCard> {
             String dueLabel = 'NO SCHEDULE';
             String title = 'Tiada ubat dijadualkan';
             String subtitle = 'Tambah ubat & tetapkan masa di tab Safety';
-            Color badgeColor = Colors.white54;
+            Color badgeColor = AppColors.inkMuted;
 
             if (next != null) {
               final now = DateTime.now();
@@ -974,13 +952,13 @@ class _NextDoseCardState extends State<NextDoseCard> {
                   TimeOfDay.fromDateTime(next.time).format(context);
               if (next.overdue) {
                 dueLabel = 'OVERDUE $timeStr';
-                badgeColor = Colors.redAccent;
+                badgeColor = AppColors.danger;
               } else if (_isToday(next.time, now)) {
                 dueLabel = 'DUE $timeStr';
-                badgeColor = Colors.orangeAccent;
+                badgeColor = AppColors.amber;
               } else {
                 dueLabel = 'TOMORROW $timeStr';
-                badgeColor = Colors.orangeAccent;
+                badgeColor = AppColors.amber;
               }
               title =
                   '${next.med['medication_name']} (Slot ${next.med['slot_number']})';
@@ -996,14 +974,14 @@ class _NextDoseCardState extends State<NextDoseCard> {
                     const Row(
                       children: [
                         Icon(Icons.notifications_active_outlined,
-                            color: Color(0xFF00B4D8), size: 18),
+                            color: AppColors.primary, size: 18),
                         SizedBox(width: 8),
                         Text(
                           'NEXT UPCOMING DOSE',
                           style: TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.bold,
-                            color: Color(0xFF00B4D8),
+                            color: AppColors.primaryDeep,
                             letterSpacing: 0.5,
                           ),
                         ),
@@ -1013,9 +991,11 @@ class _NextDoseCardState extends State<NextDoseCard> {
                       padding: const EdgeInsets.symmetric(
                           horizontal: 8, vertical: 2),
                       decoration: BoxDecoration(
-                        color: badgeColor.withValues(alpha: 0.2),
+                        color: badgeColor.withValues(alpha: 0.14),
                         borderRadius: BorderRadius.circular(8),
-                        border: Border.all(color: badgeColor, width: 0.8),
+                        border: Border.all(
+                            color: badgeColor.withValues(alpha: 0.6),
+                            width: 0.8),
                       ),
                       child: Text(
                         dueLabel,
@@ -1028,17 +1008,17 @@ class _NextDoseCardState extends State<NextDoseCard> {
                     ),
                   ],
                 ),
-                const Divider(color: Colors.white12, height: 20),
+                const Divider(color: AppColors.divider, height: 20),
                 Row(
                   children: [
                     Container(
                       padding: const EdgeInsets.all(10),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFF00B4D8).withValues(alpha: 0.15),
+                      decoration: const BoxDecoration(
+                        color: AppColors.primarySoft,
                         shape: BoxShape.circle,
                       ),
                       child: const Icon(Icons.medication_rounded,
-                          color: Color(0xFF00B4D8), size: 28),
+                          color: AppColors.primary, size: 28),
                     ),
                     const SizedBox(width: 14),
                     Expanded(
@@ -1050,14 +1030,14 @@ class _NextDoseCardState extends State<NextDoseCard> {
                             style: const TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.bold,
-                              color: Colors.white,
+                              color: AppColors.ink,
                             ),
                           ),
                           const SizedBox(height: 2),
                           Text(
                             subtitle,
                             style: const TextStyle(
-                                color: Colors.white60, fontSize: 12),
+                                color: AppColors.inkMuted, fontSize: 12),
                           ),
                         ],
                       ),

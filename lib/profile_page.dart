@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
-import 'App_theme.dart';
+import 'app_theme.dart';
 
 class ProfilePage extends StatelessWidget {
   final User? user;

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'ai_service.dart';
-import 'App_theme.dart';
+import 'app_theme.dart';
 
 class AIChatSheet extends StatefulWidget {
   const AIChatSheet({super.key});

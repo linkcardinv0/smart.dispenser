@@ -1,6 +1,6 @@
-import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'main.dart'; // Mengakses instance global 'supabase'
+import 'app_theme.dart';
 
 class DispenserStatusPage extends StatefulWidget {
   final String dispenserId;
@@ -102,7 +102,7 @@ class _DispenserStatusPageState extends State<DispenserStatusPage> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(text),
-        backgroundColor: isError ? Colors.redAccent : const Color(0xFF00B4D8),
+        backgroundColor: isError ? AppColors.danger : AppColors.primary,
         behavior: SnackBarBehavior.floating,
       ),
     );
@@ -111,195 +111,180 @@ class _DispenserStatusPageState extends State<DispenserStatusPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      extendBodyBehindAppBar: true,
+      backgroundColor: AppColors.bg,
       appBar: AppBar(
         title: const Text(
           'Dispenser Cartridge Status',
           style: TextStyle(
-              fontWeight: FontWeight.bold, fontSize: 18, color: Colors.white),
+            fontWeight: FontWeight.bold,
+            fontSize: 18,
+            color: AppColors.ink,
+          ),
         ),
-        backgroundColor: Colors.black.withValues(alpha: 0.3),
+        backgroundColor: AppColors.surface,
         elevation: 0,
         centerTitle: true,
       ),
-      body: Container(
-        width: double.infinity,
-        height: double.infinity,
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            colors: [Color(0xFF0F172A), Color(0xFF1E293B), Color(0xFF0284C7)],
-            begin: Alignment.topRight,
-            end: Alignment.bottomLeft,
-          ),
-        ),
-        child: SafeArea(
-          // STREAM 1: Menggunakan pembolehubah stream yang telah di-init
-          child: StreamBuilder<List<dynamic>>(
-            key: ValueKey(_streamGeneration),
-            stream: _medicationsStream,
-            builder: (context, medSnapshot) {
-              // STREAM 2: Menggunakan pembolehubah stream stok yang telah di-init
-              return StreamBuilder<List<dynamic>>(
-                stream: _stokStream,
-                builder: (context, stokSnapshot) {
-                  if (medSnapshot.hasError || stokSnapshot.hasError) {
-                    return Center(
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Text(
-                            'Error loading dispenser status.',
-                            style: TextStyle(color: Colors.redAccent),
-                          ),
-                          const SizedBox(height: 8),
-                          TextButton.icon(
-                            onPressed: _retryStreams,
-                            icon: const Icon(Icons.refresh_rounded),
-                            label: const Text('Cuba Lagi'),
-                          ),
-                        ],
-                      ),
-                    );
-                  }
-
-                  if (medSnapshot.connectionState == ConnectionState.waiting &&
-                      stokSnapshot.connectionState == ConnectionState.waiting) {
-                    return const Center(
-                      child:
-                          CircularProgressIndicator(color: Color(0xFF00B4D8)),
-                    );
-                  }
-
-                  final medications = medSnapshot.data ?? [];
-                  final stokData = stokSnapshot.data ?? [];
-
-                  // Petakan nama ubat mengikut slot (1 hingga 4)
-                  final Map<int, String> slotNames = {
-                    1: '',
-                    2: '',
-                    3: '',
-                    4: ''
-                  };
-                  for (var med in medications) {
-                    final slotNum = _parseInt(med['slot_number']);
-                    if (slotNum != null && slotNum >= 1 && slotNum <= 4) {
-                      slotNames[slotNum] =
-                          med['medication_name']?.toString() ?? '';
-                    }
-                  }
-
-                  // Petakan jumlah baki stok (live dari sensor Pi) mengikut slot (1 hingga 4)
-                  final Map<int, int> slotStocks = {1: 0, 2: 0, 3: 0, 4: 0};
-                  for (var stok in stokData) {
-                    final id = _parseInt(stok['id']);
-                    if (id != null && id >= 1 && id <= 4) {
-                      slotStocks[id] = _parseInt(stok['jumlah_baki']) ?? 0;
-                    }
-                  }
-
-                  return SingleChildScrollView(
-                    padding: const EdgeInsets.all(20),
+      body: SafeArea(
+        // STREAM 1: Menggunakan pembolehubah stream yang telah di-init
+        child: StreamBuilder<List<dynamic>>(
+          key: ValueKey(_streamGeneration),
+          stream: _medicationsStream,
+          builder: (context, medSnapshot) {
+            // STREAM 2: Menggunakan pembolehubah stream stok yang telah di-init
+            return StreamBuilder<List<dynamic>>(
+              stream: _stokStream,
+              builder: (context, stokSnapshot) {
+                if (medSnapshot.hasError || stokSnapshot.hasError) {
+                  return Center(
                     child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
                       children: [
-                        _buildOverviewHeader(),
-                        const SizedBox(height: 20),
                         const Text(
-                          'Physical Cartridge Slots (Max 6 Containers)',
-                          style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold,
-                            color: Color(0xFF00B4D8),
-                            letterSpacing: 0.5,
-                          ),
+                          'Error loading dispenser status.',
+                          style: TextStyle(color: AppColors.danger),
                         ),
-                        const SizedBox(height: 12),
-                        ...List.generate(4, (index) {
-                          final slotNumber = index + 1;
-                          final medicationName = slotNames[slotNumber]!.isEmpty
-                              ? 'Empty'
-                              : slotNames[slotNumber]!;
-                          final currentStock = slotStocks[slotNumber]!;
+                        const SizedBox(height: 8),
+                        TextButton.icon(
+                          onPressed: _retryStreams,
+                          icon: const Icon(Icons.refresh_rounded,
+                              color: AppColors.primary),
+                          label: const Text('Cuba Lagi',
+                              style: TextStyle(color: AppColors.primaryDeep)),
+                        ),
+                      ],
+                    ),
+                  );
+                }
 
-                          return Padding(
-                            padding: const EdgeInsets.only(bottom: 12.0),
+                if (medSnapshot.connectionState == ConnectionState.waiting &&
+                    stokSnapshot.connectionState == ConnectionState.waiting) {
+                  return const Center(
+                    child: CircularProgressIndicator(color: AppColors.primary),
+                  );
+                }
+
+                final medications = medSnapshot.data ?? [];
+                final stokData = stokSnapshot.data ?? [];
+
+                // Petakan nama ubat mengikut slot (1 hingga 4)
+                final Map<int, String> slotNames = {
+                  1: '',
+                  2: '',
+                  3: '',
+                  4: ''
+                };
+                for (var med in medications) {
+                  final slotNum = _parseInt(med['slot_number']);
+                  if (slotNum != null && slotNum >= 1 && slotNum <= 4) {
+                    slotNames[slotNum] =
+                        med['medication_name']?.toString() ?? '';
+                  }
+                }
+
+                // Petakan jumlah baki stok (live dari sensor Pi) mengikut slot (1 hingga 4)
+                final Map<int, int> slotStocks = {1: 0, 2: 0, 3: 0, 4: 0};
+                for (var stok in stokData) {
+                  final id = _parseInt(stok['id']);
+                  if (id != null && id >= 1 && id <= 4) {
+                    slotStocks[id] = _parseInt(stok['jumlah_baki']) ?? 0;
+                  }
+                }
+
+                return SmoothScrollView(
+                  padding: const EdgeInsets.all(20),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      FadeSlideIn(index: 0, child: _buildOverviewHeader()),
+                      const SizedBox(height: 20),
+                      const Text(
+                        'Physical Cartridge Slots (Max 6 Containers)',
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                          color: AppColors.primaryDeep,
+                          letterSpacing: 0.5,
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      ...List.generate(4, (index) {
+                        final slotNumber = index + 1;
+                        final medicationName = slotNames[slotNumber]!.isEmpty
+                            ? 'Empty'
+                            : slotNames[slotNumber]!;
+                        final currentStock = slotStocks[slotNumber]!;
+
+                        return Padding(
+                          padding: const EdgeInsets.only(bottom: 12.0),
+                          child: FadeSlideIn(
+                            index: index + 1,
                             child: _buildSlotCard(
                               context,
                               slotNumber: slotNumber,
                               medicationName: medicationName,
                               stockCount: currentStock,
                             ),
-                          );
-                        }),
-                      ],
-                    ),
-                  );
-                },
-              );
-            },
-          ),
+                          ),
+                        );
+                      }),
+                    ],
+                  ),
+                );
+              },
+            );
+          },
         ),
       ),
     );
   }
 
   Widget _buildOverviewHeader() {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(20),
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
-        child: Container(
-          padding: const EdgeInsets.all(20),
-          decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.08),
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(
-              color: const Color(0xFF00B4D8).withValues(alpha: 0.3),
-              width: 1.5,
+    return AppCard(
+      lift: false,
+      padding: const EdgeInsets.all(20),
+      borderColor: AppColors.primary.withValues(alpha: 0.35),
+      child: Row(
+        children: [
+          Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: AppColors.primarySoft,
+              border: Border.all(
+                  color: AppColors.primary.withValues(alpha: 0.4)),
+            ),
+            child: const Icon(
+              Icons.precision_manufacturing_rounded,
+              color: AppColors.primary,
+              size: 28,
             ),
           ),
-          child: Row(
-            children: [
-              Container(
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: const Color(0xFF00B4D8).withValues(alpha: 0.2),
-                  border: Border.all(color: const Color(0xFF00B4D8)),
+          const SizedBox(width: 16),
+          const Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Unit Status: Online',
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.ink,
+                  ),
                 ),
-                child: const Icon(
-                  Icons.precision_manufacturing_rounded,
-                  color: Color(0xFF00B4D8),
-                  size: 28,
+                SizedBox(height: 4),
+                Text(
+                  'Sensors detecting real-time stock via Supabase',
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: AppColors.inkMuted,
+                  ),
                 ),
-              ),
-              const SizedBox(width: 16),
-              const Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Unit Status: Online',
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.white,
-                      ),
-                    ),
-                    SizedBox(height: 4),
-                    Text(
-                      'Sensors detecting real-time stock via Supabase',
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: Colors.white54,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
+              ],
+            ),
           ),
-        ),
+        ],
       ),
     );
   }
@@ -315,152 +300,144 @@ class _DispenserStatusPageState extends State<DispenserStatusPage> {
     final bool isLow = stockCount > 0 && stockCount <= 2;
     final bool isDispensing = _dispensingSlot == slotNumber;
 
-    Color statusColor = const Color(0xFF00B4D8);
+    Color statusColor = AppColors.primary;
     String statusText = 'Normal';
 
     if (isEmpty) {
-      statusColor = Colors.redAccent;
+      statusColor = AppColors.danger;
       statusText = 'EMPTY (Please refill the container)';
     } else if (isFull) {
-      statusColor = Colors.greenAccent;
+      statusColor = AppColors.success;
       statusText = 'PENUH (Maksimum)';
     } else if (isLow) {
-      statusColor = Colors.orangeAccent;
+      statusColor = AppColors.amber;
       statusText = 'Hampir Habis';
     }
 
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(20),
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
-        child: Container(
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.08),
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(
-              color: statusColor.withValues(alpha: 0.4),
-              width: 1.5,
-            ),
-          ),
-          child: Column(
+    return AppCard(
+      lift: false,
+      padding: const EdgeInsets.all(16),
+      borderColor: statusColor.withValues(alpha: 0.4),
+      child: Column(
+        children: [
+          Row(
             children: [
-              Row(
-                children: [
-                  Container(
-                    width: 44,
-                    height: 44,
-                    decoration: BoxDecoration(
-                      color: statusColor.withValues(alpha: 0.15),
-                      shape: BoxShape.circle,
-                      border: Border.all(color: statusColor),
-                    ),
-                    child: Center(
-                      child: Text(
-                        'S$slotNumber',
-                        style: TextStyle(
-                          color: statusColor,
-                          fontWeight: FontWeight.bold,
-                          fontSize: 14,
-                        ),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 16),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          medicationName == 'Empty'
-                              ? 'Slot $slotNumber (Unassigned)'
-                              : medicationName,
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold,
-                            decoration: medicationName == 'Empty'
-                                ? TextDecoration.lineThrough
-                                : null,
-                          ),
-                        ),
-                        const SizedBox(height: 4),
-                        Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Container(
-                              width: 8,
-                              height: 8,
-                              margin: const EdgeInsets.only(top: 4),
-                              decoration: BoxDecoration(
-                                color: statusColor,
-                                shape: BoxShape.circle,
-                              ),
-                            ),
-                            const SizedBox(width: 6),
-                            Expanded(
-                              child: Text(
-                                '$statusText\n$stockCount/6 bekas dalam unit',
-                                style: TextStyle(
-                                  color: statusColor,
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                                softWrap: true,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 16),
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton.icon(
-                  onPressed: (isEmpty || isDispensing)
-                      ? null
-                      : () => _handleManualDispense(
-                            slotNumber: slotNumber,
-                            medicationName: medicationName,
-                            currentCount: stockCount,
-                          ),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: statusColor.withValues(alpha: 0.25),
-                    foregroundColor: Colors.white,
-                    side: BorderSide(color: statusColor.withValues(alpha: 0.6)),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    padding: const EdgeInsets.symmetric(vertical: 10),
-                  ),
-                  icon: isDispensing
-                      ? SizedBox(
-                          width: 16,
-                          height: 16,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                            color: statusColor,
-                          ),
-                        )
-                      : const Icon(Icons.download_rounded, size: 18),
-                  label: Text(
-                    isDispensing
-                        ? 'Motor Berpusing...'
-                        : 'DISPENSE SLOT $slotNumber NOW',
-                    style: const TextStyle(
+              Container(
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(
+                  color: statusColor.withValues(alpha: 0.14),
+                  shape: BoxShape.circle,
+                  border: Border.all(color: statusColor.withValues(alpha: 0.6)),
+                ),
+                child: Center(
+                  child: Text(
+                    'S$slotNumber',
+                    style: TextStyle(
+                      color: statusColor,
                       fontWeight: FontWeight.bold,
-                      fontSize: 12,
-                      letterSpacing: 0.5,
+                      fontSize: 14,
                     ),
                   ),
                 ),
               ),
+              const SizedBox(width: 16),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      medicationName == 'Empty'
+                          ? 'Slot $slotNumber (Unassigned)'
+                          : medicationName,
+                      style: TextStyle(
+                        color: medicationName == 'Empty'
+                            ? AppColors.inkMuted
+                            : AppColors.ink,
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                        decoration: medicationName == 'Empty'
+                            ? TextDecoration.lineThrough
+                            : null,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Container(
+                          width: 8,
+                          height: 8,
+                          margin: const EdgeInsets.only(top: 4),
+                          decoration: BoxDecoration(
+                            color: statusColor,
+                            shape: BoxShape.circle,
+                          ),
+                        ),
+                        const SizedBox(width: 6),
+                        Expanded(
+                          child: Text(
+                            '$statusText\n$stockCount/6 bekas dalam unit',
+                            style: TextStyle(
+                              color: statusColor,
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                            ),
+                            softWrap: true,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
             ],
           ),
-        ),
+          const SizedBox(height: 16),
+          SizedBox(
+            width: double.infinity,
+            child: ElevatedButton.icon(
+              onPressed: (isEmpty || isDispensing)
+                  ? null
+                  : () => _handleManualDispense(
+                        slotNumber: slotNumber,
+                        medicationName: medicationName,
+                        currentCount: stockCount,
+                      ),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: statusColor,
+                foregroundColor: AppColors.onPrimary,
+                disabledBackgroundColor: AppColors.fieldFill,
+                disabledForegroundColor: AppColors.inkFaint,
+                elevation: 0,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                padding: const EdgeInsets.symmetric(vertical: 11),
+              ),
+              icon: isDispensing
+                  ? const SizedBox(
+                      width: 16,
+                      height: 16,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: AppColors.onPrimary,
+                      ),
+                    )
+                  : const Icon(Icons.download_rounded, size: 18),
+              label: Text(
+                isDispensing
+                    ? 'Motor Berpusing...'
+                    : 'DISPENSE SLOT $slotNumber NOW',
+                style: const TextStyle(
+                  fontWeight: FontWeight.bold,
+                  fontSize: 12,
+                  letterSpacing: 0.5,
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

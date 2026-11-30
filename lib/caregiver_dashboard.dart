@@ -1,42 +1,10 @@
-import 'dart:ui';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'main.dart'; // Mengakses instance global 'supabase'
 import 'drugs_header_bar.dart';
 import 'web_push_service.dart';
-
-const Color _accent = Color(0xFF00B4D8);
-
-const BoxDecoration _bgDecoration = BoxDecoration(
-  gradient: LinearGradient(
-    colors: [Color(0xFF0F172A), Color(0xFF1E293B), Color(0xFF0284C7)],
-    begin: Alignment.topCenter,
-    end: Alignment.bottomCenter,
-  ),
-);
-
-Widget _glass({required Widget child, EdgeInsetsGeometry? padding}) {
-  return ClipRRect(
-    borderRadius: BorderRadius.circular(20),
-    child: BackdropFilter(
-      filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
-      child: Container(
-        width: double.infinity,
-        padding: padding ?? const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: Colors.white.withValues(alpha: 0.08),
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(
-            color: Colors.white.withValues(alpha: 0.18),
-            width: 1.5,
-          ),
-        ),
-        child: child,
-      ),
-    ),
-  );
-}
+import 'app_theme.dart';
 
 /// 'HH:MM' (24 jam) -> '4:40 PM'
 String _fmtTime(dynamic raw) {
@@ -102,7 +70,7 @@ class _CaregiverDashboardState extends State<CaregiverDashboard> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(text),
-        backgroundColor: _accent,
+        backgroundColor: AppColors.primary,
         behavior: SnackBarBehavior.floating,
       ),
     );
@@ -125,16 +93,20 @@ class _CaregiverDashboardState extends State<CaregiverDashboard> {
     final code = await showDialog<String>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF1E293B),
+        backgroundColor: AppColors.surface,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20),
+          side: const BorderSide(color: AppColors.border),
+        ),
         title: const Text('Pautkan Pesakit',
-            style: TextStyle(color: Colors.white)),
+            style: TextStyle(color: AppColors.ink, fontWeight: FontWeight.bold)),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const Text(
               'Masukkan kod jemputan 6 aksara daripada pesakit (ada dalam Settings akaun pesakit).',
-              style: TextStyle(color: Colors.white70, fontSize: 13),
+              style: TextStyle(color: AppColors.inkSoft, fontSize: 13),
             ),
             const SizedBox(height: 12),
             TextField(
@@ -142,15 +114,15 @@ class _CaregiverDashboardState extends State<CaregiverDashboard> {
               textCapitalization: TextCapitalization.characters,
               maxLength: 6,
               style: const TextStyle(
-                  color: Colors.white, fontSize: 20, letterSpacing: 4),
+                  color: AppColors.ink, fontSize: 20, letterSpacing: 4),
               decoration: const InputDecoration(
                 counterText: '',
                 hintText: 'ABC123',
-                hintStyle: TextStyle(color: Colors.white24),
+                hintStyle: TextStyle(color: AppColors.inkFaint),
                 enabledBorder: UnderlineInputBorder(
-                    borderSide: BorderSide(color: Colors.white24)),
+                    borderSide: BorderSide(color: AppColors.border)),
                 focusedBorder: UnderlineInputBorder(
-                    borderSide: BorderSide(color: _accent)),
+                    borderSide: BorderSide(color: AppColors.primary)),
               ),
             ),
           ],
@@ -158,11 +130,14 @@ class _CaregiverDashboardState extends State<CaregiverDashboard> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('BATAL', style: TextStyle(color: Colors.white60)),
+            child: const Text('BATAL',
+                style: TextStyle(color: AppColors.inkMuted)),
           ),
           TextButton(
             onPressed: () => Navigator.pop(ctx, controller.text.trim()),
-            child: const Text('PAUTKAN', style: TextStyle(color: _accent)),
+            child: const Text('PAUTKAN',
+                style: TextStyle(
+                    color: AppColors.primaryDeep, fontWeight: FontWeight.bold)),
           ),
         ],
       ),
@@ -186,22 +161,28 @@ class _CaregiverDashboardState extends State<CaregiverDashboard> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF1E293B),
+        backgroundColor: AppColors.surface,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20),
+          side: const BorderSide(color: AppColors.border),
+        ),
         title: const Text('Putuskan pautan?',
-            style: TextStyle(color: Colors.white)),
+            style: TextStyle(color: AppColors.ink, fontWeight: FontWeight.bold)),
         content: Text(
           'Anda tidak lagi boleh melihat data ${patient['full_name'] ?? 'pesakit ini'}.',
-          style: const TextStyle(color: Colors.white70),
+          style: const TextStyle(color: AppColors.inkSoft),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('BATAL', style: TextStyle(color: Colors.white60)),
+            child: const Text('BATAL',
+                style: TextStyle(color: AppColors.inkMuted)),
           ),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
             child: const Text('PUTUSKAN',
-                style: TextStyle(color: Colors.redAccent)),
+                style: TextStyle(
+                    color: AppColors.danger, fontWeight: FontWeight.bold)),
           ),
         ],
       ),
@@ -225,134 +206,158 @@ class _CaregiverDashboardState extends State<CaregiverDashboard> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: AppColors.bg,
       extendBodyBehindAppBar: true,
       appBar: DrugsHeaderBar(onSignOut: () => supabase.auth.signOut()),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _showLinkDialog,
-        backgroundColor: _accent,
-        foregroundColor: Colors.white,
+        backgroundColor: AppColors.primary,
+        foregroundColor: AppColors.onPrimary,
+        elevation: 2,
         icon: const Icon(Icons.person_add_alt_1_rounded),
         label: const Text('Pautkan Pesakit'),
       ),
       body: Container(
         width: double.infinity,
         height: double.infinity,
-        decoration: _bgDecoration,
+        color: AppColors.bg,
         child: SafeArea(
           child: RefreshIndicator(
-            color: _accent,
+            color: AppColors.primary,
             onRefresh: _load,
             child: ListView(
               physics: const AlwaysScrollableScrollPhysics(),
-              padding:
-                  const EdgeInsets.only(top: 70, left: 20, right: 20, bottom: 100),
+              padding: const EdgeInsets.only(
+                  top: 70, left: 20, right: 20, bottom: 100),
               children: [
                 const Text(
                   'Pesakit Saya',
                   style: TextStyle(
                     fontSize: 22,
                     fontWeight: FontWeight.bold,
-                    color: Colors.white,
+                    color: AppColors.ink,
                   ),
                 ),
                 const SizedBox(height: 4),
                 const Text(
                   'Anda boleh melihat ubat dan sejarah dispense (baca sahaja).',
-                  style: TextStyle(color: Colors.white54, fontSize: 12),
+                  style: TextStyle(color: AppColors.inkMuted, fontSize: 12),
                 ),
                 const SizedBox(height: 16),
-                _glass(
-                  padding: EdgeInsets.zero,
-                  child: ListTile(
-                    leading:
-                        const Icon(Icons.notifications_active, color: _accent),
-                    title: const Text(
-                      'Enable Phone Notifications',
-                      style: TextStyle(color: Colors.white),
+                FadeSlideIn(
+                  index: 0,
+                  child: AppCard(
+                    lift: false,
+                    padding: EdgeInsets.zero,
+                    child: ListTile(
+                      leading: const Icon(Icons.notifications_active,
+                          color: AppColors.primary),
+                      title: const Text(
+                        'Enable Phone Notifications',
+                        style: TextStyle(
+                            color: AppColors.ink, fontWeight: FontWeight.w600),
+                      ),
+                      subtitle: const Text(
+                        'Get an alert when your linked patients are due for their medication',
+                        style:
+                            TextStyle(color: AppColors.inkMuted, fontSize: 11),
+                      ),
+                      onTap: _enableNotifications,
                     ),
-                    subtitle: const Text(
-                      'Get an alert when your linked patients are due for their medication',
-                      style: TextStyle(color: Colors.white54, fontSize: 11),
-                    ),
-                    onTap: _enableNotifications,
                   ),
                 ),
                 const SizedBox(height: 16),
                 if (_loading)
                   const Padding(
                     padding: EdgeInsets.only(top: 60),
-                    child: Center(child: CircularProgressIndicator(color: _accent)),
+                    child: Center(
+                        child:
+                            CircularProgressIndicator(color: AppColors.primary)),
                   )
                 else if (_patients.isEmpty)
-                  _glass(
-                    padding: const EdgeInsets.all(24),
-                    child: const Column(
-                      children: [
-                        Icon(Icons.group_add_outlined, color: _accent, size: 40),
-                        SizedBox(height: 12),
-                        Text(
-                          'Belum ada pesakit dipautkan.',
-                          style: TextStyle(
-                              color: Colors.white, fontWeight: FontWeight.bold),
-                        ),
-                        SizedBox(height: 6),
-                        Text(
-                          'Minta kod jemputan daripada pesakit, kemudian tekan "Pautkan Pesakit".',
-                          textAlign: TextAlign.center,
-                          style: TextStyle(color: Colors.white54, fontSize: 12),
-                        ),
-                      ],
+                  const FadeSlideIn(
+                    index: 1,
+                    child: AppCard(
+                      lift: false,
+                      padding: EdgeInsets.all(24),
+                      child: Column(
+                        children: [
+                          Icon(Icons.group_add_outlined,
+                              color: AppColors.primary, size: 40),
+                          SizedBox(height: 12),
+                          Text(
+                            'Belum ada pesakit dipautkan.',
+                            style: TextStyle(
+                                color: AppColors.ink,
+                                fontWeight: FontWeight.bold),
+                          ),
+                          SizedBox(height: 6),
+                          Text(
+                            'Minta kod jemputan daripada pesakit, kemudian tekan "Pautkan Pesakit".',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                                color: AppColors.inkMuted, fontSize: 12),
+                          ),
+                        ],
+                      ),
                     ),
                   )
                 else
-                  ..._patients.map(
-                    (p) => Padding(
+                  ..._patients.asMap().entries.map((entry) {
+                    final idx = entry.key;
+                    final p = entry.value;
+                    return Padding(
                       padding: const EdgeInsets.only(bottom: 12),
-                      child: _glass(
-                        padding: EdgeInsets.zero,
-                        child: ListTile(
-                          contentPadding: const EdgeInsets.symmetric(
-                              horizontal: 16, vertical: 8),
-                          leading: const CircleAvatar(
-                            backgroundColor: _accent,
-                            child: Icon(Icons.person, color: Colors.white),
-                          ),
-                          title: Text(
-                            (p['full_name'] ?? 'Pesakit').toString(),
-                            style: const TextStyle(
-                                color: Colors.white,
-                                fontWeight: FontWeight.bold),
-                          ),
-                          subtitle: Text(
-                            [
-                              p['age_gender'],
-                              p['phone_number'],
-                            ]
-                                .where((e) =>
-                                    e != null && e.toString().isNotEmpty)
-                                .join('  •  '),
-                            style: const TextStyle(
-                                color: Colors.white54, fontSize: 12),
-                          ),
-                          trailing: IconButton(
-                            icon: const Icon(Icons.link_off_rounded,
-                                color: Colors.white38),
-                            onPressed: () => _unlink(p),
-                          ),
-                          onTap: () => Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (_) => PatientDetailPage(
-                                patientId: p['id'] as String,
-                                patientName:
-                                    (p['full_name'] ?? 'Pesakit').toString(),
+                      child: FadeSlideIn(
+                        index: idx + 1,
+                        child: AppCard(
+                          lift: false,
+                          padding: EdgeInsets.zero,
+                          child: ListTile(
+                            contentPadding: const EdgeInsets.symmetric(
+                                horizontal: 16, vertical: 8),
+                            leading: const CircleAvatar(
+                              backgroundColor: AppColors.primary,
+                              child: Icon(Icons.person,
+                                  color: AppColors.onPrimary),
+                            ),
+                            title: Text(
+                              (p['full_name'] ?? 'Pesakit').toString(),
+                              style: const TextStyle(
+                                  color: AppColors.ink,
+                                  fontWeight: FontWeight.bold),
+                            ),
+                            subtitle: Text(
+                              [
+                                p['age_gender'],
+                                p['phone_number'],
+                              ]
+                                  .where((e) =>
+                                      e != null && e.toString().isNotEmpty)
+                                  .join('  •  '),
+                              style: const TextStyle(
+                                  color: AppColors.inkMuted, fontSize: 12),
+                            ),
+                            trailing: IconButton(
+                              icon: const Icon(Icons.link_off_rounded,
+                                  color: AppColors.inkMuted),
+                              onPressed: () => _unlink(p),
+                            ),
+                            onTap: () => Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) => PatientDetailPage(
+                                  patientId: p['id'] as String,
+                                  patientName:
+                                      (p['full_name'] ?? 'Pesakit').toString(),
+                                ),
                               ),
                             ),
                           ),
                         ),
                       ),
-                    ),
-                  ),
+                    );
+                  }),
               ],
             ),
           ),
@@ -429,142 +434,149 @@ class _PatientDetailPageState extends State<PatientDetailPage> {
     final meds = _meds.where(_isRealMed).toList();
 
     return Scaffold(
-      backgroundColor: const Color(0xFF0B1120),
+      backgroundColor: AppColors.bg,
       appBar: AppBar(
-        backgroundColor: const Color(0xFF0F172A),
-        foregroundColor: Colors.white,
+        backgroundColor: AppColors.surface,
+        foregroundColor: AppColors.ink,
         title: Text(widget.patientName),
       ),
-      body: Container(
-        width: double.infinity,
-        height: double.infinity,
-        decoration: _bgDecoration,
-        child: RefreshIndicator(
-          color: _accent,
-          onRefresh: _load,
-          child: ListView(
-            physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.all(20),
-            children: [
-              if (_loading)
-                const Padding(
-                  padding: EdgeInsets.only(top: 60),
-                  child: Center(child: CircularProgressIndicator(color: _accent)),
+      body: RefreshIndicator(
+        color: AppColors.primary,
+        onRefresh: _load,
+        child: ListView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: const EdgeInsets.all(20),
+          children: [
+            if (_loading)
+              const Padding(
+                padding: EdgeInsets.only(top: 60),
+                child: Center(
+                    child: CircularProgressIndicator(color: AppColors.primary)),
+              )
+            else if (_error != null)
+              Text(_error!, style: const TextStyle(color: AppColors.danger))
+            else ...[
+              const Text('Jadual Ubat',
+                  style: TextStyle(
+                      color: AppColors.primaryDeep,
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold)),
+              const SizedBox(height: 10),
+              if (meds.isEmpty)
+                const AppCard(
+                  lift: false,
+                  child: Text('Tiada ubat didaftarkan.',
+                      style: TextStyle(color: AppColors.inkMuted)),
                 )
-              else if (_error != null)
-                Text(_error!, style: const TextStyle(color: Colors.redAccent))
-              else ...[
-                const Text('Jadual Ubat',
-                    style: TextStyle(
-                        color: _accent,
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold)),
-                const SizedBox(height: 10),
-                if (meds.isEmpty)
-                  _glass(
-                    child: const Text('Tiada ubat didaftarkan.',
-                        style: TextStyle(color: Colors.white54)),
-                  )
-                else
-                  ...meds.map(
-                    (m) => Padding(
-                      padding: const EdgeInsets.only(bottom: 10),
-                      child: _glass(
-                        padding: EdgeInsets.zero,
-                        child: ListTile(
-                          leading: CircleAvatar(
-                            backgroundColor: _accent.withValues(alpha: 0.2),
-                            child: Text('S${m['slot_number']}',
-                                style: const TextStyle(
-                                    color: _accent, fontSize: 12)),
-                          ),
-                          title: Text(
-                            (m['medication_name'] ?? '').toString(),
-                            style: const TextStyle(
-                                color: Colors.white,
-                                fontWeight: FontWeight.bold),
-                          ),
-                          subtitle: Text(
-                            (m['dosage'] ?? '').toString(),
-                            style: const TextStyle(color: Colors.white54),
-                          ),
-                          trailing: Container(
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 10, vertical: 4),
-                            decoration: BoxDecoration(
-                              border: Border.all(color: _accent),
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                            child: Text(
-                              _fmtTime(m['scheduled_time']),
+              else
+                ...meds.map(
+                  (m) => Padding(
+                    padding: const EdgeInsets.only(bottom: 10),
+                    child: AppCard(
+                      lift: false,
+                      padding: EdgeInsets.zero,
+                      child: ListTile(
+                        leading: CircleAvatar(
+                          backgroundColor: AppColors.primarySoft,
+                          child: Text('S${m['slot_number']}',
                               style: const TextStyle(
-                                  color: _accent,
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.bold),
-                            ),
+                                  color: AppColors.primaryDeep,
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 12)),
+                        ),
+                        title: Text(
+                          (m['medication_name'] ?? '').toString(),
+                          style: const TextStyle(
+                              color: AppColors.ink,
+                              fontWeight: FontWeight.bold),
+                        ),
+                        subtitle: Text(
+                          (m['dosage'] ?? '').toString(),
+                          style: const TextStyle(color: AppColors.inkMuted),
+                        ),
+                        trailing: Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 10, vertical: 4),
+                          decoration: BoxDecoration(
+                            color: AppColors.primarySoft,
+                            border: Border.all(
+                                color:
+                                    AppColors.primary.withValues(alpha: 0.4)),
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Text(
+                            _fmtTime(m['scheduled_time']),
+                            style: const TextStyle(
+                                color: AppColors.primaryDeep,
+                                fontSize: 12,
+                                fontWeight: FontWeight.bold),
                           ),
                         ),
                       ),
                     ),
                   ),
-                const SizedBox(height: 20),
-                const Text('Sejarah Dispense',
-                    style: TextStyle(
-                        color: _accent,
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold)),
-                const SizedBox(height: 10),
-                if (_logs.isEmpty)
-                  _glass(
-                    child: const Text('Belum ada rekod dispense.',
-                        style: TextStyle(color: Colors.white54)),
-                  )
-                else
-                  ..._logs.map((log) {
-                    final status = log['status']?.toString() ?? '';
-                    final time = log['dispensed_at'] != null
-                        ? DateTime.parse(log['dispensed_at'].toString())
-                            .toLocal()
-                            .toString()
-                            .substring(0, 16)
-                        : '';
-                    return Padding(
-                      padding: const EdgeInsets.only(bottom: 8),
-                      child: _glass(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 14, vertical: 10),
-                        child: Row(
-                          children: [
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    (log['medication_name'] ?? 'Ubat')
-                                        .toString(),
+                ),
+              const SizedBox(height: 20),
+              const Text('Sejarah Dispense',
+                  style: TextStyle(
+                      color: AppColors.primaryDeep,
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold)),
+              const SizedBox(height: 10),
+              if (_logs.isEmpty)
+                const AppCard(
+                  lift: false,
+                  child: Text('Belum ada rekod dispense.',
+                      style: TextStyle(color: AppColors.inkMuted)),
+                )
+              else
+                ..._logs.map((log) {
+                  final status = log['status']?.toString() ?? '';
+                  final time = log['dispensed_at'] != null
+                      ? DateTime.parse(log['dispensed_at'].toString())
+                          .toLocal()
+                          .toString()
+                          .substring(0, 16)
+                      : '';
+                  return Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: AppCard(
+                      lift: false,
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 14, vertical: 10),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  (log['medication_name'] ?? 'Ubat')
+                                      .toString(),
+                                  style: const TextStyle(
+                                      color: AppColors.ink,
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 14),
+                                ),
+                                const SizedBox(height: 2),
+                                Text('Status: $status',
                                     style: const TextStyle(
-                                        color: Colors.white,
-                                        fontWeight: FontWeight.bold,
-                                        fontSize: 14),
-                                  ),
-                                  const SizedBox(height: 2),
-                                  Text('Status: $status',
-                                      style: const TextStyle(
-                                          color: _accent, fontSize: 11)),
-                                ],
-                              ),
+                                        color: AppColors.primaryDeep,
+                                        fontSize: 11,
+                                        fontWeight: FontWeight.w600)),
+                              ],
                             ),
-                            Text(time,
-                                style: const TextStyle(
-                                    color: Colors.white54, fontSize: 10)),
-                          ],
-                        ),
+                          ),
+                          Text(time,
+                              style: const TextStyle(
+                                  color: AppColors.inkMuted, fontSize: 10)),
+                        ],
                       ),
-                    );
-                  }),
-              ],
+                    ),
+                  );
+                }),
             ],
-          ),
+          ],
         ),
       ),
     );

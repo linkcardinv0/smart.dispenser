@@ -5,7 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'web_push_service.dart';
 import 'notification_service.dart';
-import 'App_theme.dart';
+import 'app_theme.dart';
 
 class SettingsPage extends StatefulWidget {
   final User? user;

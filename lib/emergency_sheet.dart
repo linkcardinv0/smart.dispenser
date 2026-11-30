@@ -1,14 +1,11 @@
 import 'dart:convert';
-import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:http/http.dart' as http;
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
-
-const Color _accent = Color(0xFF00B4D8);
-const Color _danger = Color(0xFFEF4444);
+import 'app_theme.dart';
 
 class _Msg implements Exception {
   final String text;
@@ -170,7 +167,7 @@ class _EmergencySheetState extends State<EmergencySheet> {
 
   // ---------------- Tindakan ----------------
 
-  void _snack(String text, {Color color = _accent}) {
+  void _snack(String text, {Color color = AppColors.primary}) {
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
@@ -223,24 +220,33 @@ class _EmergencySheetState extends State<EmergencySheet> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF1E293B),
+        backgroundColor: AppColors.surface,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20),
+          side: const BorderSide(color: AppColors.border),
+        ),
         title: const Text('Alert caregivers?',
-            style: TextStyle(color: Colors.white)),
+            style: TextStyle(color: AppColors.ink, fontWeight: FontWeight.bold)),
         content: Text(
           _pos == null
               ? 'Your caregivers will get an emergency notification. Your location is not available yet, so it will be sent without a location.'
               : 'Your caregivers will get an emergency notification with your current location.',
-          style: const TextStyle(color: Colors.white70, height: 1.4),
+          style: const TextStyle(color: AppColors.inkSoft, height: 1.4),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('CANCEL', style: TextStyle(color: Colors.white60)),
+            child: const Text('CANCEL',
+                style: TextStyle(color: AppColors.inkMuted)),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
-              backgroundColor: _danger,
-              foregroundColor: Colors.white,
+              backgroundColor: AppColors.danger,
+              foregroundColor: AppColors.onPrimary,
+              elevation: 0,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
             ),
             onPressed: () => Navigator.pop(ctx, true),
             child: const Text('SEND ALERT'),
@@ -269,23 +275,23 @@ class _EmergencySheetState extends State<EmergencySheet> {
       if (caregivers == 0) {
         _snack(
           'No caregiver is linked to your account. Call 999 or your emergency contact.',
-          color: Colors.orangeAccent,
+          color: AppColors.amber,
         );
       } else if (delivered == 0) {
         _snack(
           'Alert saved, but no caregiver device could be reached. Call them directly.',
-          color: Colors.orangeAccent,
+          color: AppColors.amber,
         );
       } else {
         if (mounted) setState(() => _alertSent = true);
         _snack('Alert sent to $delivered caregiver device(s).',
-            color: Colors.green);
+            color: AppColors.success);
       }
     } catch (e) {
       debugPrint('Emergency alert failed: $e');
       _snack(
         'Could not send the alert. Call 999 or your caregiver directly.',
-        color: Colors.redAccent,
+        color: AppColors.danger,
       );
     } finally {
       if (mounted) setState(() => _alerting = false);
@@ -299,8 +305,8 @@ class _EmergencySheetState extends State<EmergencySheet> {
         child: Text(
           text,
           style: const TextStyle(
-            color: _accent,
-            fontSize: 14,
+            color: AppColors.primaryDeep,
+            fontSize: 13,
             fontWeight: FontWeight.bold,
             letterSpacing: 0.5,
           ),
@@ -311,9 +317,9 @@ class _EmergencySheetState extends State<EmergencySheet> {
         margin: const EdgeInsets.only(bottom: 10),
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
-          color: Colors.white.withValues(alpha: 0.06),
+          color: AppColors.fieldFill,
           borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: Colors.white.withValues(alpha: 0.12)),
+          border: Border.all(color: AppColors.border),
         ),
         child: child,
       );
@@ -322,10 +328,11 @@ class _EmergencySheetState extends State<EmergencySheet> {
     return _card(
       child: Row(
         children: [
-          const CircleAvatar(
+          CircleAvatar(
             radius: 18,
-            backgroundColor: Color(0x33EF4444),
-            child: Icon(Icons.local_hospital_rounded, color: _danger, size: 18),
+            backgroundColor: AppColors.danger.withValues(alpha: 0.12),
+            child: const Icon(Icons.local_hospital_rounded,
+                color: AppColors.danger, size: 18),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -335,7 +342,7 @@ class _EmergencySheetState extends State<EmergencySheet> {
                 Text(
                   h.name,
                   style: const TextStyle(
-                      color: Colors.white,
+                      color: AppColors.ink,
                       fontWeight: FontWeight.bold,
                       fontSize: 14),
                 ),
@@ -344,7 +351,8 @@ class _EmergencySheetState extends State<EmergencySheet> {
                   h.phone != null
                       ? '${h.distanceText}  •  ${h.phone}'
                       : '${h.distanceText}  •  No phone listed',
-                  style: const TextStyle(color: Colors.white54, fontSize: 11),
+                  style: const TextStyle(
+                      color: AppColors.inkMuted, fontSize: 11),
                 ),
               ],
             ),
@@ -352,12 +360,13 @@ class _EmergencySheetState extends State<EmergencySheet> {
           if (h.phone != null)
             IconButton(
               tooltip: 'Call',
-              icon: const Icon(Icons.call_rounded, color: Colors.greenAccent),
+              icon: const Icon(Icons.call_rounded, color: AppColors.success),
               onPressed: () => _call(h.phone!),
             ),
           IconButton(
             tooltip: 'Directions',
-            icon: const Icon(Icons.directions_rounded, color: _accent),
+            icon:
+                const Icon(Icons.directions_rounded, color: AppColors.primary),
             onPressed: () => _directions(h),
           ),
         ],
@@ -369,7 +378,8 @@ class _EmergencySheetState extends State<EmergencySheet> {
     if (_loading) {
       return const Padding(
         padding: EdgeInsets.symmetric(vertical: 24),
-        child: Center(child: CircularProgressIndicator(color: _accent)),
+        child: Center(
+            child: CircularProgressIndicator(color: AppColors.primary)),
       );
     }
     if (_error != null) {
@@ -377,20 +387,23 @@ class _EmergencySheetState extends State<EmergencySheet> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(_error!, style: const TextStyle(color: Colors.orangeAccent)),
+            Text(_error!, style: const TextStyle(color: AppColors.amber)),
             const SizedBox(height: 8),
             Row(
               children: [
                 TextButton.icon(
                   onPressed: _findHospitals,
-                  icon: const Icon(Icons.refresh_rounded, color: _accent),
-                  label: const Text('Try again', style: TextStyle(color: _accent)),
+                  icon:
+                      const Icon(Icons.refresh_rounded, color: AppColors.primary),
+                  label: const Text('Try again',
+                      style: TextStyle(color: AppColors.primaryDeep)),
                 ),
                 TextButton.icon(
                   onPressed: _openMapsSearch,
-                  icon: const Icon(Icons.map_outlined, color: _accent),
+                  icon:
+                      const Icon(Icons.map_outlined, color: AppColors.primary),
                   label: const Text('Search in Maps',
-                      style: TextStyle(color: _accent)),
+                      style: TextStyle(color: AppColors.primaryDeep)),
                 ),
               ],
             ),
@@ -402,7 +415,7 @@ class _EmergencySheetState extends State<EmergencySheet> {
       return _card(
         child: const Text(
           'No hospitals found within 25 km. Use "Hospitals on Maps" above.',
-          style: TextStyle(color: Colors.white54),
+          style: TextStyle(color: AppColors.inkMuted),
         ),
       );
     }
@@ -422,7 +435,7 @@ class _EmergencySheetState extends State<EmergencySheet> {
       return _card(
         child: const Text(
           'No emergency contact saved yet. Add one in Profile > Edit Profile Details.',
-          style: TextStyle(color: Colors.white54, fontSize: 12),
+          style: TextStyle(color: AppColors.inkMuted, fontSize: 12),
         ),
       );
     }
@@ -436,11 +449,12 @@ class _EmergencySheetState extends State<EmergencySheet> {
               children: [
                 Expanded(
                   child: Text('Emergency contact: $contact',
-                      style: const TextStyle(color: Colors.white)),
+                      style: const TextStyle(
+                          color: AppColors.ink, fontWeight: FontWeight.w600)),
                 ),
                 IconButton(
                   tooltip: 'Call',
-                  icon: const Icon(Icons.call_rounded, color: Colors.greenAccent),
+                  icon: const Icon(Icons.call_rounded, color: AppColors.success),
                   onPressed: () => _call(contact),
                 ),
               ],
@@ -449,13 +463,13 @@ class _EmergencySheetState extends State<EmergencySheet> {
             Padding(
               padding: const EdgeInsets.only(top: 4),
               child: Text('Doctor: $doctor',
-                  style: const TextStyle(color: Colors.white70)),
+                  style: const TextStyle(color: AppColors.inkSoft)),
             ),
           if (hasConditions)
             Padding(
               padding: const EdgeInsets.only(top: 4),
               child: Text('Conditions: $conditions',
-                  style: const TextStyle(color: Colors.white70)),
+                  style: const TextStyle(color: AppColors.inkSoft)),
             ),
         ],
       ),
@@ -463,16 +477,17 @@ class _EmergencySheetState extends State<EmergencySheet> {
   }
 
   Widget _alertButton() {
+    final activeColor = _alertSent ? AppColors.success : AppColors.amber;
     return SizedBox(
       height: 52,
       child: OutlinedButton.icon(
         onPressed: (_alerting || _alertSent) ? null : _alertCaregivers,
         style: OutlinedButton.styleFrom(
-          foregroundColor: _alertSent ? Colors.greenAccent : Colors.orangeAccent,
+          foregroundColor: activeColor,
           disabledForegroundColor:
-              _alertSent ? Colors.greenAccent : Colors.white38,
+              _alertSent ? AppColors.success : AppColors.inkFaint,
           side: BorderSide(
-            color: _alertSent ? Colors.greenAccent : Colors.orangeAccent,
+            color: activeColor,
             width: 1.5,
           ),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
@@ -482,7 +497,7 @@ class _EmergencySheetState extends State<EmergencySheet> {
                 width: 18,
                 height: 18,
                 child: CircularProgressIndicator(
-                    strokeWidth: 2, color: Colors.orangeAccent),
+                    strokeWidth: 2, color: AppColors.amber),
               )
             : Icon(_alertSent
                 ? Icons.check_circle_rounded
@@ -501,127 +516,123 @@ class _EmergencySheetState extends State<EmergencySheet> {
 
   @override
   Widget build(BuildContext context) {
-    return ClipRRect(
-      borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
-        child: Container(
-          height: MediaQuery.of(context).size.height * 0.88,
-          padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
-          decoration: BoxDecoration(
-            color: const Color(0xFF0F172A).withValues(alpha: 0.95),
-            borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-            border: Border.all(
-              color: _danger.withValues(alpha: 0.5),
-              width: 1.5,
-            ),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+    return Container(
+      height: MediaQuery.of(context).size.height * 0.88,
+      padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
+      decoration: const BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        boxShadow: AppColors.hoverShadow,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              const Row(
                 children: [
-                  const Row(
-                    children: [
-                      Icon(Icons.emergency_rounded, color: _danger, size: 24),
-                      SizedBox(width: 10),
-                      Text(
-                        'Emergency',
-                        style: TextStyle(
-                          fontSize: 20,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.white,
-                        ),
-                      ),
-                    ],
-                  ),
-                  IconButton(
-                    icon: const Icon(Icons.close_rounded, color: Colors.white60),
-                    onPressed: () => Navigator.pop(context),
+                  Icon(Icons.emergency_rounded,
+                      color: AppColors.danger, size: 24),
+                  SizedBox(width: 10),
+                  Text(
+                    'Emergency',
+                    style: TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.bold,
+                      color: AppColors.ink,
+                    ),
                   ),
                 ],
               ),
-              const Divider(color: Colors.white12, height: 20),
-              Expanded(
-                child: ListView(
-                  padding: const EdgeInsets.only(bottom: 24),
-                  children: [
-                    SizedBox(
-                      height: 56,
-                      child: ElevatedButton.icon(
-                        onPressed: () => _call('999'),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: _danger,
-                          foregroundColor: Colors.white,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(16),
-                          ),
-                        ),
-                        icon: const Icon(Icons.call_rounded),
-                        label: const Text(
-                          'CALL 999 (Ambulance / Police)',
-                          style: TextStyle(
-                              fontSize: 16, fontWeight: FontWeight.bold),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 6),
-                    const Text(
-                      'In Malaysia, 999 and 112 both reach emergency services.',
-                      style: TextStyle(color: Colors.white38, fontSize: 11),
-                    ),
-                    const SizedBox(height: 12),
-                    _alertButton(),
-                    const SizedBox(height: 12),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: OutlinedButton.icon(
-                            onPressed: _copyLocation,
-                            style: OutlinedButton.styleFrom(
-                              foregroundColor: _accent,
-                              side: const BorderSide(color: _accent),
-                              shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(12)),
-                            ),
-                            icon: const Icon(Icons.my_location_rounded, size: 18),
-                            label: const Text('Copy my location',
-                                style: TextStyle(fontSize: 12)),
-                          ),
-                        ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: OutlinedButton.icon(
-                            onPressed: _openMapsSearch,
-                            style: OutlinedButton.styleFrom(
-                              foregroundColor: _accent,
-                              side: const BorderSide(color: _accent),
-                              shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(12)),
-                            ),
-                            icon: const Icon(Icons.map_outlined, size: 18),
-                            label: const Text('Hospitals on Maps',
-                                style: TextStyle(fontSize: 12)),
-                          ),
-                        ),
-                      ],
-                    ),
-                    _sectionTitle('NEARBY HOSPITALS'),
-                    _hospitalSection(),
-                    _sectionTitle('MY EMERGENCY INFO'),
-                    _myContacts(),
-                    const SizedBox(height: 4),
-                    const Text(
-                      'Hospital data comes from OpenStreetMap and may be incomplete. Phone numbers are shown only when listed.',
-                      style: TextStyle(color: Colors.white38, fontSize: 10),
-                    ),
-                  ],
-                ),
+              IconButton(
+                icon:
+                    const Icon(Icons.close_rounded, color: AppColors.inkMuted),
+                onPressed: () => Navigator.pop(context),
               ),
             ],
           ),
-        ),
+          const Divider(color: AppColors.divider, height: 20),
+          Expanded(
+            child: ListView(
+              padding: const EdgeInsets.only(bottom: 24),
+              children: [
+                SizedBox(
+                  height: 56,
+                  child: ElevatedButton.icon(
+                    onPressed: () => _call('999'),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColors.danger,
+                      foregroundColor: AppColors.onPrimary,
+                      elevation: 0,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                    ),
+                    icon: const Icon(Icons.call_rounded),
+                    label: const Text(
+                      'CALL 999 (Ambulance / Police)',
+                      style: TextStyle(
+                          fontSize: 16, fontWeight: FontWeight.bold),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 6),
+                const Text(
+                  'In Malaysia, 999 and 112 both reach emergency services.',
+                  style: TextStyle(color: AppColors.inkMuted, fontSize: 11),
+                ),
+                const SizedBox(height: 12),
+                _alertButton(),
+                const SizedBox(height: 12),
+                Row(
+                  children: [
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        onPressed: _copyLocation,
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: AppColors.primaryDeep,
+                          side: const BorderSide(color: AppColors.primary),
+                          shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12)),
+                        ),
+                        icon: const Icon(Icons.my_location_rounded,
+                            color: AppColors.primary, size: 18),
+                        label: const Text('Copy my location',
+                            style: TextStyle(fontSize: 12)),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        onPressed: _openMapsSearch,
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: AppColors.primaryDeep,
+                          side: const BorderSide(color: AppColors.primary),
+                          shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12)),
+                        ),
+                        icon: const Icon(Icons.map_outlined,
+                            color: AppColors.primary, size: 18),
+                        label: const Text('Hospitals on Maps',
+                            style: TextStyle(fontSize: 12)),
+                      ),
+                    ),
+                  ],
+                ),
+                _sectionTitle('NEARBY HOSPITALS'),
+                _hospitalSection(),
+                _sectionTitle('MY EMERGENCY INFO'),
+                _myContacts(),
+                const SizedBox(height: 4),
+                const Text(
+                  'Hospital data comes from OpenStreetMap and may be incomplete. Phone numbers are shown only when listed.',
+                  style: TextStyle(color: AppColors.inkMuted, fontSize: 10),
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }

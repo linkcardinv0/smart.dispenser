@@ -1,9 +1,9 @@
 import 'dart:async';
-import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'ai_service.dart';
 import 'notification_service.dart';
 import 'main.dart'; // Mengakses instance global 'supabase'
+import 'app_theme.dart';
 
 class RemindersPage extends StatefulWidget {
   final String dispenserId;
@@ -60,24 +60,29 @@ class _RemindersPageState extends State<RemindersPage> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF1E293B),
+        backgroundColor: AppColors.surface,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20),
+          side: const BorderSide(color: AppColors.border),
+        ),
         title: const Text('Delete medication?',
-            style: TextStyle(color: Colors.white)),
+            style: TextStyle(color: AppColors.ink, fontWeight: FontWeight.bold)),
         content: Text(
           'Remove $medName from Slot $slotNumber? Its reminder will be '
           'stopped and the slot becomes free again.',
-          style: const TextStyle(color: Colors.white70),
+          style: const TextStyle(color: AppColors.inkSoft),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancel', style: TextStyle(color: Colors.white70)),
+            child: const Text('Cancel',
+                style: TextStyle(color: AppColors.inkMuted)),
           ),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
             child: const Text('Delete',
                 style: TextStyle(
-                    color: Colors.redAccent, fontWeight: FontWeight.bold)),
+                    color: AppColors.danger, fontWeight: FontWeight.bold)),
           ),
         ],
       ),
@@ -108,7 +113,7 @@ class _RemindersPageState extends State<RemindersPage> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text('Slot $slotNumber is now free.'),
-          backgroundColor: const Color(0xFF00B4D8),
+          backgroundColor: AppColors.primary,
           behavior: SnackBarBehavior.floating,
         ),
       );
@@ -117,7 +122,7 @@ class _RemindersPageState extends State<RemindersPage> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text('Failed to delete medication: $e'),
-          backgroundColor: Colors.redAccent,
+          backgroundColor: AppColors.danger,
           behavior: SnackBarBehavior.floating,
         ),
       );
@@ -166,18 +171,6 @@ class _RemindersPageState extends State<RemindersPage> {
     final TimeOfDay? picked = await showTimePicker(
       context: context,
       initialTime: currentTime,
-      builder: (context, child) {
-        return Theme(
-          data: ThemeData.dark().copyWith(
-            colorScheme: const ColorScheme.dark(
-              primary: Color(0xFF00B4D8),
-              onPrimary: Colors.white,
-              surface: Color(0xFF1E293B),
-            ),
-          ),
-          child: child!,
-        );
-      },
     );
 
     if (picked != null) {
@@ -243,7 +236,7 @@ class _RemindersPageState extends State<RemindersPage> {
                   ? 'Reminder for $medicationName scheduled daily at ${picked.format(context)}'
                   : 'Slot $slotNumber time saved. Add a medication to activate the reminder.',
             ),
-            backgroundColor: const Color(0xFF00B4D8),
+            backgroundColor: AppColors.primary,
             behavior: SnackBarBehavior.floating,
           ),
         );
@@ -254,7 +247,7 @@ class _RemindersPageState extends State<RemindersPage> {
             content: Text(
               'Failed to save the schedule or schedule the notification: $e',
             ),
-            backgroundColor: Colors.redAccent,
+            backgroundColor: AppColors.danger,
             behavior: SnackBarBehavior.floating,
           ),
         );
@@ -278,7 +271,7 @@ class _RemindersPageState extends State<RemindersPage> {
           content: Text(
             'Please add at least one active medication to a slot first.',
           ),
-          backgroundColor: Colors.orangeAccent,
+          backgroundColor: AppColors.amber,
           behavior: SnackBarBehavior.floating,
         ),
       );
@@ -306,13 +299,7 @@ class _RemindersPageState extends State<RemindersPage> {
     return Container(
       width: double.infinity,
       height: double.infinity,
-      decoration: const BoxDecoration(
-        gradient: LinearGradient(
-          colors: [Color(0xFF0F172A), Color(0xFF1E293B), Color(0xFF0284C7)],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-      ),
+      color: AppColors.bg,
       child: SafeArea(
         child: StreamBuilder<List<Map<String, dynamic>>>(
           stream: _medsStream,
@@ -321,14 +308,14 @@ class _RemindersPageState extends State<RemindersPage> {
               return Center(
                 child: Text(
                   'Error loading schedule: ${snapshot.error}',
-                  style: const TextStyle(color: Colors.redAccent),
+                  style: const TextStyle(color: AppColors.danger),
                 ),
               );
             }
 
             if (snapshot.connectionState == ConnectionState.waiting) {
               return const Center(
-                child: CircularProgressIndicator(color: Color(0xFF00B4D8)),
+                child: CircularProgressIndicator(color: AppColors.primary),
               );
             }
 
@@ -357,7 +344,7 @@ class _RemindersPageState extends State<RemindersPage> {
               }
             }
 
-            return SingleChildScrollView(
+            return SmoothScrollView(
               padding: const EdgeInsets.only(
                 top: 70,
                 left: 20,
@@ -372,18 +359,21 @@ class _RemindersPageState extends State<RemindersPage> {
                     style: TextStyle(
                       fontSize: 22,
                       fontWeight: FontWeight.bold,
-                      color: Colors.white,
+                      color: AppColors.ink,
                     ),
                   ),
                   const SizedBox(height: 16),
-                  _buildInteractionCheckerCard(medications),
+                  FadeSlideIn(
+                    index: 0,
+                    child: _buildInteractionCheckerCard(medications),
+                  ),
                   const SizedBox(height: 20),
                   const Text(
                     'Daily Dispensing Schedules',
                     style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.bold,
-                      color: Color(0xFF00B4D8),
+                      color: AppColors.primaryDeep,
                       letterSpacing: 0.5,
                     ),
                   ),
@@ -394,9 +384,12 @@ class _RemindersPageState extends State<RemindersPage> {
 
                     return Padding(
                       padding: const EdgeInsets.only(bottom: 10.0),
-                      child: _buildSlotScheduleRow(
-                        slotNumber: slotNumber,
-                        slotData: slotData,
+                      child: FadeSlideIn(
+                        index: index + 1,
+                        child: _buildSlotScheduleRow(
+                          slotNumber: slotNumber,
+                          slotData: slotData,
+                        ),
                       ),
                     );
                   }),
@@ -410,106 +403,94 @@ class _RemindersPageState extends State<RemindersPage> {
   }
 
   Widget _buildInteractionCheckerCard(List<dynamic> medications) {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(20),
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
-        child: Container(
-          padding: const EdgeInsets.all(20),
-          decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.08),
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(
-              color: const Color(0xFF00B4D8).withValues(alpha: 0.4),
-              width: 1.5,
-            ),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+    return AppCard(
+      lift: false,
+      padding: const EdgeInsets.all(20),
+      borderColor: AppColors.primary.withValues(alpha: 0.35),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Row(
             children: [
-              const Row(
-                children: [
-                  Icon(
-                    Icons.shield_outlined,
-                    color: Color(0xFF00B4D8),
-                    size: 24,
-                  ),
-                  SizedBox(width: 10),
-                  Text(
-                    'AI Drug Interaction Scanner',
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.white,
-                    ),
-                  ),
-                ],
+              Icon(
+                Icons.shield_outlined,
+                color: AppColors.primary,
+                size: 24,
               ),
-              const SizedBox(height: 8),
-              const Text(
-                'Evaluates cross-medication risks between all active slots in Supabase using AI.',
-                style: TextStyle(fontSize: 12, color: Colors.white60),
-              ),
-              const SizedBox(height: 16),
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton.icon(
-                  onPressed: _isAnalyzing
-                      ? null
-                      : () => _runInteractionCheck(medications),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF00B4D8),
-                    foregroundColor: Colors.white,
-                    padding: const EdgeInsets.symmetric(vertical: 12),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                  ),
-                  icon: _isAnalyzing
-                      ? const SizedBox(
-                          width: 18,
-                          height: 18,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                            color: Colors.white,
-                          ),
-                        )
-                      : const Icon(Icons.auto_awesome, size: 20),
-                  label: Text(
-                    _isAnalyzing
-                        ? 'Scanning Medications...'
-                        : 'CHECK ALL SLOT INTERACTIONS',
-                    style: const TextStyle(
-                      fontWeight: FontWeight.bold,
-                      fontSize: 13,
-                    ),
-                  ),
+              SizedBox(width: 10),
+              Text(
+                'AI Drug Interaction Scanner',
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                  color: AppColors.ink,
                 ),
               ),
-              if (_interactionResult != null) ...[
-                const Divider(color: Colors.white12, height: 24),
-                Container(
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: Colors.black.withValues(alpha: 0.3),
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(
-                      color: const Color(0xFF00B4D8).withValues(alpha: 0.3),
-                    ),
-                  ),
-                  child: Text(
-                    _interactionResult!,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 13,
-                      height: 1.5,
-                    ),
-                  ),
-                ),
-              ],
             ],
           ),
-        ),
+          const SizedBox(height: 8),
+          const Text(
+            'Evaluates cross-medication risks between all active slots in Supabase using AI.',
+            style: TextStyle(fontSize: 12, color: AppColors.inkMuted),
+          ),
+          const SizedBox(height: 16),
+          SizedBox(
+            width: double.infinity,
+            child: ElevatedButton.icon(
+              onPressed: _isAnalyzing
+                  ? null
+                  : () => _runInteractionCheck(medications),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.primary,
+                foregroundColor: AppColors.onPrimary,
+                elevation: 0,
+                padding: const EdgeInsets.symmetric(vertical: 12),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+              ),
+              icon: _isAnalyzing
+                  ? const SizedBox(
+                      width: 18,
+                      height: 18,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: AppColors.onPrimary,
+                      ),
+                    )
+                  : const Icon(Icons.auto_awesome, size: 20),
+              label: Text(
+                _isAnalyzing
+                    ? 'Scanning Medications...'
+                    : 'CHECK ALL SLOT INTERACTIONS',
+                style: const TextStyle(
+                  fontWeight: FontWeight.bold,
+                  fontSize: 13,
+                ),
+              ),
+            ),
+          ),
+          if (_interactionResult != null) ...[
+            const Divider(color: AppColors.divider, height: 24),
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: AppColors.fieldFill,
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: AppColors.border),
+              ),
+              child: Text(
+                _interactionResult!,
+                style: const TextStyle(
+                  color: AppColors.ink,
+                  fontSize: 13,
+                  height: 1.5,
+                ),
+              ),
+            ),
+          ],
+        ],
       ),
     );
   }
@@ -528,85 +509,76 @@ class _RemindersPageState extends State<RemindersPage> {
       _defaultSchedules[slotNumber]!,
     );
 
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(16),
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-          decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.08),
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: Colors.white.withValues(alpha: 0.15)),
+    return AppCard(
+      lift: false,
+      radius: 16,
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      child: Row(
+        children: [
+          CircleAvatar(
+            radius: 18,
+            backgroundColor: AppColors.primarySoft,
+            child: Text(
+              'S$slotNumber',
+              style: const TextStyle(
+                color: AppColors.primaryDeep,
+                fontWeight: FontWeight.bold,
+                fontSize: 12,
+              ),
+            ),
           ),
-          child: Row(
-            children: [
-              CircleAvatar(
-                radius: 18,
-                backgroundColor: const Color(0xFF00B4D8).withValues(alpha: 0.2),
-                child: Text(
-                  'S$slotNumber',
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  medName.isEmpty ? 'Slot $slotNumber' : medName,
                   style: const TextStyle(
-                    color: Color(0xFF00B4D8),
+                    color: AppColors.ink,
                     fontWeight: FontWeight.bold,
-                    fontSize: 12,
+                    fontSize: 14,
                   ),
                 ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      medName.isEmpty ? 'Slot $slotNumber' : medName,
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontWeight: FontWeight.bold,
-                        fontSize: 14,
-                      ),
-                    ),
-                    Text(
-                      dosageInfo,
-                      style: const TextStyle(
-                        color: Colors.white54,
-                        fontSize: 11,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              if (_isRealMedName(slotData?['medication_name']?.toString()))
-                IconButton(
-                  tooltip: 'Delete medication',
-                  visualDensity: VisualDensity.compact,
-                  icon: const Icon(Icons.delete_outline_rounded,
-                      color: Colors.redAccent, size: 22),
-                  onPressed: () => _deleteMedication(slotNumber, slotData),
-                ),
-              OutlinedButton.icon(
-                onPressed: () => _selectTime(slotNumber, slotData),
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: const Color(0xFF00B4D8),
-                  side: const BorderSide(color: Color(0xFF00B4D8)),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                ),
-                icon: const Icon(Icons.access_time_rounded, size: 16),
-                label: Text(
-                  displayTime.format(context),
+                Text(
+                  dosageInfo,
                   style: const TextStyle(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 12,
+                    color: AppColors.inkMuted,
+                    fontSize: 11,
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
-        ),
+          if (_isRealMedName(slotData?['medication_name']?.toString()))
+            IconButton(
+              tooltip: 'Delete medication',
+              visualDensity: VisualDensity.compact,
+              icon: const Icon(Icons.delete_outline_rounded,
+                  color: AppColors.danger, size: 22),
+              onPressed: () => _deleteMedication(slotNumber, slotData),
+            ),
+          OutlinedButton.icon(
+            onPressed: () => _selectTime(slotNumber, slotData),
+            style: OutlinedButton.styleFrom(
+              foregroundColor: AppColors.primaryDeep,
+              side: const BorderSide(color: AppColors.primary),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+            ),
+            icon: const Icon(Icons.access_time_rounded,
+                color: AppColors.primary, size: 16),
+            label: Text(
+              displayTime.format(context),
+              style: const TextStyle(
+                fontWeight: FontWeight.bold,
+                fontSize: 12,
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
