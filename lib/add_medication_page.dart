@@ -34,7 +34,7 @@ class _AddMedicationPageState extends State<AddMedicationPage> {
   final TextEditingController _dosageController = TextEditingController();
   final TextEditingController _formController = TextEditingController();
 
-  int _selectedSlot = 1;
+  int _selectedSlot = 0;
   String _selectedFrequency = 'Every Day';
   final List<String> _frequencies = const [
     'Every Day',
@@ -52,13 +52,50 @@ class _AddMedicationPageState extends State<AddMedicationPage> {
   bool _isSaving = false;
   final ScrollController _aiScroll = ScrollController();
 
-  // Simulated live sensor data from the 4 dispenser slots
-  final Map<int, SlotSensorData> _slotsData = const {
-    1: SlotSensorData(slotNumber: 1, medicationName: null, currentPillCount: 0),
-    2: SlotSensorData(slotNumber: 2, medicationName: null, currentPillCount: 0),
-    3: SlotSensorData(slotNumber: 3, medicationName: null, currentPillCount: 0),
-    4: SlotSensorData(slotNumber: 4, medicationName: null, currentPillCount: 0),
-  };
+  // Slots that already contain a medication (loaded from Supabase)
+  Set<int> _occupiedSlots = {};
+  bool _loadingSlots = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadOccupiedSlots();
+  }
+
+  bool _isRealMed(Map<String, dynamic> m) {
+    final n = m['medication_name']?.toString().trim() ?? '';
+    return n.isNotEmpty && n != 'Empty' && n != 'Unassigned';
+  }
+
+  Future<void> _loadOccupiedSlots() async {
+    final user = supabase.auth.currentUser;
+    final occupied = <int>{};
+    if (user != null) {
+      try {
+        final rows = await supabase
+            .from('medications')
+            .select('slot_number, medication_name')
+            .eq('user_id', user.id);
+        for (final raw in rows) {
+          final m = Map<String, dynamic>.from(raw as Map);
+          final slot = m['slot_number'];
+          if (slot is int && _isRealMed(m)) occupied.add(slot);
+        }
+      } catch (e) {
+        debugPrint('Failed to load slots: $e');
+      }
+    }
+    if (!mounted) return;
+    setState(() {
+      _occupiedSlots = occupied;
+      _loadingSlots = false;
+      // Pre-select the first free slot (0 = none available)
+      _selectedSlot = [1, 2, 3, 4].firstWhere(
+        (n) => !occupied.contains(n),
+        orElse: () => 0,
+      );
+    });
+  }
 
   @override
   void dispose() {
@@ -111,6 +148,11 @@ class _AddMedicationPageState extends State<AddMedicationPage> {
   Future<void> _saveMedicationToSupabase() async {
     final medName = _nameController.text.trim();
     final dosage = _dosageController.text.trim();
+
+    if (_selectedSlot == 0 || _occupiedSlots.contains(_selectedSlot)) {
+      _showSnackBar('Please choose an available dispenser slot.');
+      return;
+    }
 
     if (medName.isEmpty || dosage.isEmpty) {
       _showSnackBar('Please enter Medication Name and Dosage.');
@@ -264,67 +306,81 @@ class _AddMedicationPageState extends State<AddMedicationPage> {
             Row(
               children: List.generate(4, (index) {
                 final slotNum = index + 1;
-                final slot = _slotsData[slotNum]!;
-                final isSelected = _selectedSlot == slotNum;
+                final isOccupied = _occupiedSlots.contains(slotNum);
+                final isSelected = _selectedSlot == slotNum && !isOccupied;
 
-                Color badgeColor = Colors.green;
-                if (slot.isEmpty) {
-                  badgeColor = Colors.grey;
-                } else if (slot.isLow) {
-                  badgeColor = Colors.orange;
-                }
+                final Color badgeBg = isOccupied
+                    ? Colors.grey.shade300
+                    : Colors.green.withValues(alpha: 0.15);
+                final Color badgeFg =
+                    isOccupied ? Colors.grey.shade700 : Colors.green.shade800;
 
                 return Expanded(
                   child: GestureDetector(
-                    onTap: () {
-                      setState(() {
-                        _selectedSlot = slotNum;
-                      });
-                    },
-                    child: Container(
-                      margin: EdgeInsets.only(right: index == 3 ? 0 : 8),
-                      padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 6),
-                      decoration: BoxDecoration(
-                        color: isSelected ? primaryColor.withValues(alpha: 0.1) : lightBgColor,
-                        borderRadius: BorderRadius.circular(10),
-                        border: Border.all(
-                          color: isSelected ? primaryColor : Colors.transparent,
-                          width: 2,
-                        ),
-                      ),
-                      child: Column(
-                        children: [
-                          Text(
-                            'SLOT $slotNum',
-                            style: TextStyle(
-                              fontSize: 11,
-                              fontWeight: FontWeight.bold,
-                              color: isSelected ? primaryColor : Colors.black87,
-                            ),
+                    onTap: (isOccupied || _loadingSlots)
+                        ? null
+                        : () => setState(() => _selectedSlot = slotNum),
+                    child: Opacity(
+                      opacity: isOccupied ? 0.6 : 1.0,
+                      child: Container(
+                        margin: EdgeInsets.only(right: index == 3 ? 0 : 8),
+                        padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 6),
+                        decoration: BoxDecoration(
+                          color: isOccupied
+                              ? Colors.grey.shade200
+                              : (isSelected
+                                  ? primaryColor.withValues(alpha: 0.1)
+                                  : lightBgColor),
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(
+                            color: isSelected ? primaryColor : Colors.transparent,
+                            width: 2,
                           ),
-                          const SizedBox(height: 6),
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                            decoration: BoxDecoration(
-                              color: badgeColor.withValues(alpha: 0.2),
-                              borderRadius: BorderRadius.circular(10),
-                            ),
-                            child: Text(
-                              '${slot.currentPillCount} left',
+                        ),
+                        child: Column(
+                          children: [
+                            Text(
+                              'SLOT $slotNum',
                               style: TextStyle(
-                                fontSize: 10,
+                                fontSize: 11,
                                 fontWeight: FontWeight.bold,
-                                color: badgeColor,
+                                color: isOccupied
+                                    ? Colors.grey.shade600
+                                    : (isSelected ? primaryColor : Colors.black87),
                               ),
                             ),
-                          ),
-                        ],
+                            const SizedBox(height: 6),
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                              decoration: BoxDecoration(
+                                color: badgeBg,
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                              child: Text(
+                                isOccupied ? 'In use' : 'Free',
+                                style: TextStyle(
+                                  fontSize: 10,
+                                  fontWeight: FontWeight.bold,
+                                  color: badgeFg,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   ),
                 );
               }),
             ),
+            if (!_loadingSlots && _selectedSlot == 0)
+              const Padding(
+                padding: EdgeInsets.only(top: 8),
+                child: Text(
+                  'All slots are in use. Delete a medication to free a slot.',
+                  style: TextStyle(color: Colors.redAccent, fontSize: 12),
+                ),
+              ),
             const SizedBox(height: 20),
 
             // Medication Name
@@ -332,6 +388,7 @@ class _AddMedicationPageState extends State<AddMedicationPage> {
             const SizedBox(height: 6),
             TextField(
               controller: _nameController,
+              style: const TextStyle(color: Colors.black87, fontSize: 15),
               decoration: _buildInputDecoration(
                 hintText: 'e.g. Lisinopril',
                 fillColor: lightBgColor,
@@ -350,6 +407,7 @@ class _AddMedicationPageState extends State<AddMedicationPage> {
                       const SizedBox(height: 6),
                       TextField(
                         controller: _dosageController,
+                        style: const TextStyle(color: Colors.black87, fontSize: 15),
                         decoration: _buildInputDecoration(
                           hintText: '10mg',
                           fillColor: lightBgColor,
@@ -367,6 +425,7 @@ class _AddMedicationPageState extends State<AddMedicationPage> {
                       const SizedBox(height: 6),
                       TextField(
                         controller: _formController,
+                        style: const TextStyle(color: Colors.black87, fontSize: 15),
                         decoration: _buildInputDecoration(
                           hintText: 'Tablet',
                           fillColor: lightBgColor,
@@ -392,6 +451,8 @@ class _AddMedicationPageState extends State<AddMedicationPage> {
                 child: DropdownButton<String>(
                   value: _selectedFrequency,
                   isExpanded: true,
+                  dropdownColor: Colors.white,
+                  iconEnabledColor: Colors.black54,
                   icon: const Icon(Icons.keyboard_arrow_down),
                   style: const TextStyle(
                     color: Colors.black87,
@@ -559,7 +620,7 @@ class _AddMedicationPageState extends State<AddMedicationPage> {
   }) {
     return InputDecoration(
       hintText: hintText,
-      hintStyle: const TextStyle(color: Colors.black38, fontSize: 14),
+      hintStyle: const TextStyle(color: Colors.black54, fontSize: 14),
       filled: true,
       fillColor: fillColor,
       contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),

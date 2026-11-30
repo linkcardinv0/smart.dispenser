@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'ai_service.dart';
@@ -31,7 +32,95 @@ class _RemindersPageState extends State<RemindersPage> {
           .select()
           .eq('user_id', uid);
       yield List<Map<String, dynamic>>.from(data);
-      await Future.delayed(const Duration(seconds: 5));
+      _wake = Completer<void>();
+      await Future.any([
+        Future.delayed(const Duration(seconds: 5)),
+        _wake!.future,
+      ]);
+    }
+  }
+
+  Completer<void>? _wake;
+  void _refreshNow() {
+    final w = _wake;
+    if (w != null && !w.isCompleted) w.complete();
+  }
+
+  bool _isRealMedName(String? name) {
+    final n = name?.trim() ?? '';
+    return n.isNotEmpty && n != 'Empty' && n != 'Unassigned';
+  }
+
+  Future<void> _deleteMedication(
+      int slotNumber, Map<String, dynamic>? slotData) async {
+    final user = supabase.auth.currentUser;
+    if (user == null) return;
+    final medName = slotData?['medication_name']?.toString().trim() ?? '';
+
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: const Color(0xFF1E293B),
+        title: const Text('Delete medication?',
+            style: TextStyle(color: Colors.white)),
+        content: Text(
+          'Remove $medName from Slot $slotNumber? Its reminder will be '
+          'stopped and the slot becomes free again.',
+          style: const TextStyle(color: Colors.white70),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Cancel', style: TextStyle(color: Colors.white70)),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Delete',
+                style: TextStyle(
+                    color: Colors.redAccent, fontWeight: FontWeight.bold)),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true) return;
+
+    try {
+      // Remove every row for this slot (including duplicates)
+      await supabase
+          .from('medications')
+          .delete()
+          .eq('user_id', user.id)
+          .eq('slot_number', slotNumber);
+
+      // Stop the Raspberry Pi from auto-dispensing this slot
+      await supabase
+          .from('jadual_ubat')
+          .update({'status_aktif': false}).eq(
+              'motor_pilihan', slotNumber.toString());
+
+      // Cancel the phone alarm for this slot
+      try {
+        await NotificationService().cancelMedicationAlarm(id: 1000 + slotNumber);
+      } catch (_) {}
+
+      _refreshNow();
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Slot $slotNumber is now free.'),
+          backgroundColor: const Color(0xFF00B4D8),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Failed to delete medication: $e'),
+          backgroundColor: Colors.redAccent,
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
     }
   }
 
@@ -487,6 +576,14 @@ class _RemindersPageState extends State<RemindersPage> {
                   ],
                 ),
               ),
+              if (_isRealMedName(slotData?['medication_name']?.toString()))
+                IconButton(
+                  tooltip: 'Delete medication',
+                  visualDensity: VisualDensity.compact,
+                  icon: const Icon(Icons.delete_outline_rounded,
+                      color: Colors.redAccent, size: 22),
+                  onPressed: () => _deleteMedication(slotNumber, slotData),
+                ),
               OutlinedButton.icon(
                 onPressed: () => _selectTime(slotNumber, slotData),
                 style: OutlinedButton.styleFrom(
