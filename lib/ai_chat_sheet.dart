@@ -1,6 +1,6 @@
-import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'ai_service.dart';
+import 'App_theme.dart';
 
 class AIChatSheet extends StatefulWidget {
   const AIChatSheet({super.key});
@@ -90,166 +90,155 @@ class _AIChatSheetState extends State<AIChatSheet> {
 
   @override
   Widget build(BuildContext context) {
-    return ClipRRect(
-      borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
-        child: Container(
-          height: MediaQuery.of(context).size.height * 0.75,
-          padding: const EdgeInsets.all(20),
-          decoration: BoxDecoration(
-            color: const Color(0xFF0F172A).withValues(alpha: 0.85),
-            borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
-            border: Border.all(
-              color: const Color(0xFF00B4D8).withValues(alpha: 0.3),
-              width: 1.5,
+    return Container(
+      height: MediaQuery.of(context).size.height * 0.75,
+      padding: const EdgeInsets.all(20),
+      decoration: const BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+        boxShadow: AppColors.hoverShadow,
+      ),
+      child: Column(
+        children: [
+          // Sheet handle
+          Container(
+            width: 40,
+            height: 4,
+            decoration: BoxDecoration(
+              color: AppColors.border,
+              borderRadius: BorderRadius.circular(2),
             ),
           ),
-          child: Column(
+          const SizedBox(height: 16),
+
+          // Header
+          const Row(
             children: [
-              // Sheet Handle Indicator
-              Container(
-                width: 40,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: Colors.white30,
-                  borderRadius: BorderRadius.circular(2),
-                ),
+              CircleAvatar(
+                backgroundColor: AppColors.primary,
+                radius: 16,
+                child: Icon(Icons.auto_awesome,
+                    color: AppColors.onPrimary, size: 18),
               ),
-              const SizedBox(height: 16),
-
-              // Header
-              const Row(
-                children: [
-                  CircleAvatar(
-                    backgroundColor: Color(0xFF00B4D8),
-                    radius: 16,
-                    child:
-                        Icon(Icons.auto_awesome, color: Colors.white, size: 18),
-                  ),
-                  SizedBox(width: 12),
-                  Text(
-                    'AI Medicine Safety Assistant',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ],
-              ),
-              const Divider(color: Colors.white12, height: 24),
-
-              // Chat Message List
-              Expanded(
-                child: ListView.builder(
-                  controller: _scroll,
-                  itemCount: _messages.length,
-                  itemBuilder: (context, index) {
-                    final msg = _messages[index];
-                    final isUser = msg['sender'] == 'user';
-                    return Align(
-                      alignment:
-                          isUser ? Alignment.centerRight : Alignment.centerLeft,
-                      child: Container(
-                        margin: const EdgeInsets.symmetric(vertical: 6),
-                        padding: const EdgeInsets.all(14),
-                        constraints: BoxConstraints(
-                          maxWidth: MediaQuery.of(context).size.width * 0.75,
-                        ),
-                        decoration: BoxDecoration(
-                          color: isUser
-                              ? const Color(0xFF00B4D8).withValues(alpha: 0.8)
-                              : Colors.white.withValues(alpha: 0.1),
-                          borderRadius: BorderRadius.circular(16),
-                          border: Border.all(
-                            color: isUser
-                                ? Colors.transparent
-                                : Colors.white.withValues(alpha: 0.15),
-                          ),
-                        ),
-                        child: SelectableText(
-                          msg['text'] ?? '',
-                          style: const TextStyle(
-                              color: Colors.white, fontSize: 13, height: 1.4),
-                        ),
-                      ),
-                    );
-                  },
+              SizedBox(width: 12),
+              Text(
+                'AI Medicine Safety Assistant',
+                style: TextStyle(
+                  color: AppColors.ink,
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
                 ),
-              ),
-
-              if (_isLoading)
-                const Padding(
-                  padding: EdgeInsets.symmetric(vertical: 8.0),
-                  child: Row(
-                    children: [
-                      SizedBox(
-                        width: 16,
-                        height: 16,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                          color: Color(0xFF00B4D8),
-                        ),
-                      ),
-                      SizedBox(width: 10),
-                      Text('AI is analyzing medical safety...',
-                          style:
-                              TextStyle(color: Colors.white54, fontSize: 12)),
-                    ],
-                  ),
-                ),
-
-              const SizedBox(height: 10),
-
-              // Input Box + Send Button
-              Row(
-                children: [
-                  Expanded(
-                    child: TextField(
-                      controller: _controller,
-                      textInputAction: TextInputAction.send,
-                      onSubmitted: (_) => _sendMessage(),
-                      style: const TextStyle(color: Colors.white, fontSize: 14),
-                      decoration: InputDecoration(
-                        hintText:
-                            'Ask about dosage, side effects, interactions...',
-                        hintStyle: const TextStyle(
-                            color: Colors.white38, fontSize: 12),
-                        filled: true,
-                        fillColor: Colors.black.withValues(alpha: 0.3),
-                        contentPadding: const EdgeInsets.symmetric(
-                            horizontal: 16, vertical: 12),
-                        enabledBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(16),
-                          borderSide: BorderSide(
-                              color: Colors.white.withValues(alpha: 0.2)),
-                        ),
-                        focusedBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(16),
-                          borderSide:
-                              const BorderSide(color: Color(0xFF00B4D8)),
-                        ),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Container(
-                    decoration: const BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: Color(0xFF00B4D8),
-                    ),
-                    child: IconButton(
-                      icon: const Icon(Icons.send_rounded,
-                          color: Colors.white, size: 20),
-                      onPressed: _isLoading ? null : _sendMessage,
-                    ),
-                  ),
-                ],
               ),
             ],
           ),
-        ),
+          const Divider(color: AppColors.divider, height: 24),
+
+          // Messages
+          Expanded(
+            child: ListView.builder(
+              controller: _scroll,
+              itemCount: _messages.length,
+              itemBuilder: (context, index) {
+                final msg = _messages[index];
+                final isUser = msg['sender'] == 'user';
+                return Align(
+                  alignment:
+                      isUser ? Alignment.centerRight : Alignment.centerLeft,
+                  child: Container(
+                    margin: const EdgeInsets.symmetric(vertical: 6),
+                    padding: const EdgeInsets.all(14),
+                    constraints: BoxConstraints(
+                      maxWidth: MediaQuery.of(context).size.width * 0.75,
+                    ),
+                    decoration: BoxDecoration(
+                      color: isUser ? AppColors.primary : AppColors.fieldFill,
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(
+                        color: isUser ? Colors.transparent : AppColors.border,
+                      ),
+                    ),
+                    child: SelectableText(
+                      msg['text'] ?? '',
+                      style: TextStyle(
+                        color: isUser ? AppColors.onPrimary : AppColors.ink,
+                        fontSize: 13,
+                        height: 1.4,
+                      ),
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+
+          if (_isLoading)
+            const Padding(
+              padding: EdgeInsets.symmetric(vertical: 8.0),
+              child: Row(
+                children: [
+                  SizedBox(
+                    width: 16,
+                    height: 16,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: AppColors.primary,
+                    ),
+                  ),
+                  SizedBox(width: 10),
+                  Text('AI is analyzing medical safety...',
+                      style: TextStyle(
+                          color: AppColors.inkMuted, fontSize: 12)),
+                ],
+              ),
+            ),
+
+          const SizedBox(height: 10),
+
+          // Input + send
+          Row(
+            children: [
+              Expanded(
+                child: TextField(
+                  controller: _controller,
+                  textInputAction: TextInputAction.send,
+                  onSubmitted: (_) => _sendMessage(),
+                  style:
+                      const TextStyle(color: AppColors.ink, fontSize: 14),
+                  decoration: InputDecoration(
+                    hintText: 'Ask about dosage, side effects, interactions...',
+                    hintStyle: const TextStyle(
+                        color: AppColors.inkFaint, fontSize: 12),
+                    filled: true,
+                    fillColor: AppColors.fieldFill,
+                    contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 16, vertical: 12),
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(16),
+                      borderSide: const BorderSide(color: AppColors.border),
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(16),
+                      borderSide: const BorderSide(color: AppColors.primary),
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Container(
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color:
+                      _isLoading ? AppColors.inkFaint : AppColors.primary,
+                ),
+                child: IconButton(
+                  icon: const Icon(Icons.send_rounded,
+                      color: AppColors.onPrimary, size: 20),
+                  onPressed: _isLoading ? null : _sendMessage,
+                ),
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }

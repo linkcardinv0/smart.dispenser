@@ -1,4 +1,3 @@
-import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'main.dart'; // Mengakses instance global 'supabase'
@@ -6,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'web_push_service.dart';
 import 'notification_service.dart';
+import 'App_theme.dart';
 
 class SettingsPage extends StatefulWidget {
   final User? user;
@@ -33,21 +33,21 @@ class _SettingsPageState extends State<SettingsPage> {
     }
   }
 
+  static const TextStyle _titleStyle =
+      TextStyle(color: AppColors.ink, fontWeight: FontWeight.w600);
+  static const TextStyle _subtitleStyle =
+      TextStyle(color: AppColors.inkMuted, fontSize: 12);
+
   @override
   Widget build(BuildContext context) {
     return Container(
       width: double.infinity,
       height: double.infinity,
-      decoration: const BoxDecoration(
-        gradient: LinearGradient(
-          colors: [Color(0xFF0F172A), Color(0xFF1E293B), Color(0xFF0284C7)],
-          begin: Alignment.bottomRight,
-          end: Alignment.topLeft,
-        ),
-      ),
+      color: AppColors.bg,
       child: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.only(top: 70, left: 20, right: 20, bottom: 20),
+        child: SmoothScrollView(
+          padding:
+              const EdgeInsets.only(top: 70, left: 20, right: 20, bottom: 20),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -56,49 +56,60 @@ class _SettingsPageState extends State<SettingsPage> {
                 style: TextStyle(
                   fontSize: 22,
                   fontWeight: FontWeight.bold,
-                  color: Colors.white,
+                  color: AppColors.ink,
                 ),
               ),
               const SizedBox(height: 16),
-              _buildGlassContainer(
+              AppCard(
+                lift: false,
+                padding: const EdgeInsets.symmetric(vertical: 8),
                 child: Column(
                   children: [
                     SwitchListTile(
                       value: _pushNotifications,
-                      activeThumbColor: const Color(0xFF00B4D8),
-                      title: const Text('Push Notifications', style: TextStyle(color: Colors.white)),
-                      subtitle: const Text('Reminders for pill dispensing', style: TextStyle(color: Colors.white54, fontSize: 12)),
-                      onChanged: (val) => setState(() => _pushNotifications = val),
+                      activeThumbColor: AppColors.primary,
+                      title: const Text('Push Notifications',
+                          style: _titleStyle),
+                      subtitle: const Text('Reminders for pill dispensing',
+                          style: _subtitleStyle),
+                      onChanged: (val) =>
+                          setState(() => _pushNotifications = val),
                     ),
-                    const Divider(color: Colors.white12),
+                    const Divider(color: AppColors.divider, height: 1),
                     SwitchListTile(
                       value: _soundAlerts,
-                      activeThumbColor: const Color(0xFF00B4D8),
-                      title: const Text('Sound Alerts', style: TextStyle(color: Colors.white)),
-                      subtitle: const Text('Play sound on low pill inventory', style: TextStyle(color: Colors.white54, fontSize: 12)),
+                      activeThumbColor: AppColors.primary,
+                      title: const Text('Sound Alerts', style: _titleStyle),
+                      subtitle: const Text('Play sound on low pill inventory',
+                          style: _subtitleStyle),
                       onChanged: (val) => setState(() => _soundAlerts = val),
                     ),
-                    const Divider(color: Colors.white12),
+                    const Divider(color: AppColors.divider, height: 1),
                     SwitchListTile(
                       value: _biometricUnlock,
-                      activeThumbColor: const Color(0xFF00B4D8),
-                      title: const Text('Biometric Security', style: TextStyle(color: Colors.white)),
-                      subtitle: const Text('Require FaceID / Fingerprint', style: TextStyle(color: Colors.white54, fontSize: 12)),
-                      onChanged: (val) => setState(() => _biometricUnlock = val),
+                      activeThumbColor: AppColors.primary,
+                      title: const Text('Biometric Security',
+                          style: _titleStyle),
+                      subtitle: const Text('Require FaceID / Fingerprint',
+                          style: _subtitleStyle),
+                      onChanged: (val) =>
+                          setState(() => _biometricUnlock = val),
                     ),
                   ],
                 ),
               ),
               const SizedBox(height: 16),
-              _buildGlassContainer(
+              AppCard(
+                lift: false,
+                padding: const EdgeInsets.symmetric(vertical: 4),
                 child: ListTile(
                   leading: const Icon(Icons.notifications_active,
-                      color: Color(0xFF00B4D8)),
+                      color: AppColors.primary),
                   title: const Text('Enable Phone Reminders',
-                      style: TextStyle(color: Colors.white)),
+                      style: _titleStyle),
                   subtitle: const Text(
                     'Tap once to receive medication alerts on this device',
-                    style: TextStyle(color: Colors.white54, fontSize: 11),
+                    style: TextStyle(color: AppColors.inkMuted, fontSize: 11),
                   ),
                   onTap: () async {
                     bool ok;
@@ -118,7 +129,7 @@ class _SettingsPageState extends State<SettingsPage> {
                       content: Text(ok
                           ? 'Reminders enabled on this device'
                           : 'Not enabled. On iPhone, first Add to Home Screen, open the app from the icon, then try again.'),
-                      backgroundColor: const Color(0xFF00B4D8),
+                      backgroundColor: AppColors.primary,
                       behavior: SnackBarBehavior.floating,
                     ));
                   },
@@ -134,16 +145,18 @@ class _SettingsPageState extends State<SettingsPage> {
                   }
                   return Padding(
                     padding: const EdgeInsets.only(bottom: 16),
-                    child: _buildGlassContainer(
+                    child: AppCard(
+                      lift: false,
+                      padding: const EdgeInsets.symmetric(vertical: 4),
                       child: ListTile(
                         leading: const Icon(Icons.group_add_rounded,
-                            color: Color(0xFF00B4D8)),
+                            color: AppColors.primary),
                         title: const Text('Caregiver Invite Code',
-                            style: TextStyle(color: Colors.white)),
+                            style: _titleStyle),
                         subtitle: Text(
                           code,
                           style: const TextStyle(
-                            color: Color(0xFF00B4D8),
+                            color: AppColors.primaryDeep,
                             fontSize: 20,
                             fontWeight: FontWeight.bold,
                             letterSpacing: 4,
@@ -151,14 +164,15 @@ class _SettingsPageState extends State<SettingsPage> {
                         ),
                         trailing: IconButton(
                           icon: const Icon(Icons.copy_rounded,
-                              color: Colors.white54),
+                              color: AppColors.inkMuted),
                           onPressed: () async {
                             await Clipboard.setData(ClipboardData(text: code));
                             if (!context.mounted) return;
-                           ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-                            content: Text('Code copied'),
-                            backgroundColor: Color(0xFF00B4D8),
-                            behavior: SnackBarBehavior.floating,
+                            ScaffoldMessenger.of(context)
+                                .showSnackBar(const SnackBar(
+                              content: Text('Code copied'),
+                              backgroundColor: AppColors.primary,
+                              behavior: SnackBarBehavior.floating,
                             ));
                           },
                         ),
@@ -167,13 +181,19 @@ class _SettingsPageState extends State<SettingsPage> {
                   );
                 },
               ),
-              _buildGlassContainer(
+              AppCard(
+                lift: false,
+                padding: const EdgeInsets.symmetric(vertical: 4),
                 child: ListTile(
-                  leading: const Icon(Icons.logout, color: Colors.redAccent),
-                  title: const Text('Log Out', style: TextStyle(color: Colors.redAccent, fontWeight: FontWeight.bold)),
+                  leading: const Icon(Icons.logout, color: AppColors.danger),
+                  title: const Text('Log Out',
+                      style: TextStyle(
+                          color: AppColors.danger,
+                          fontWeight: FontWeight.bold)),
                   subtitle: Text(
                     widget.user?.email ?? '',
-                    style: const TextStyle(color: Colors.white38, fontSize: 11),
+                    style: const TextStyle(
+                        color: AppColors.inkMuted, fontSize: 11),
                   ),
                   onTap: () async {
                     await supabase.auth.signOut();
@@ -182,27 +202,6 @@ class _SettingsPageState extends State<SettingsPage> {
               )
             ],
           ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildGlassContainer({required Widget child}) {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(20),
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
-        child: Container(
-          padding: const EdgeInsets.all(20),
-          decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.08),
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(
-              color: Colors.white.withValues(alpha: 0.18),
-              width: 1.5,
-            ),
-          ),
-          child: child,
         ),
       ),
     );

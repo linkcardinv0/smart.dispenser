@@ -4,6 +4,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'ai_service.dart';
 import 'main.dart'; // Mengakses instance global 'supabase'
 import 'notification_service.dart';
+import 'app_theme.dart';
 
 class SlotSensorData {
   final int slotNumber;
@@ -243,30 +244,26 @@ class _AddMedicationPageState extends State<AddMedicationPage> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(text),
-        backgroundColor: const Color(0xFF0056C6),
+        backgroundColor: AppColors.primary,
         behavior: SnackBarBehavior.floating,
       ),
     );
   }
 
+
   @override
   Widget build(BuildContext context) {
-    const primaryColor = Color(0xFF0056C6);
-    const lightBgColor = Color(0xFFF5F7FA);
-
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.bg,
       appBar: AppBar(
-        backgroundColor: Colors.white,
-        elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.close, color: Colors.black87),
+          icon: const Icon(Icons.close, color: AppColors.ink),
           onPressed: () => Navigator.of(context).pop(),
         ),
         title: const Text(
           'NEW MEDICATION',
           style: TextStyle(
-            color: Colors.black,
+            color: AppColors.ink,
             fontSize: 16,
             fontWeight: FontWeight.bold,
             letterSpacing: 0.5,
@@ -282,253 +279,257 @@ class _AddMedicationPageState extends State<AddMedicationPage> {
                     height: 16,
                     child: CircularProgressIndicator(
                       strokeWidth: 2,
-                      color: primaryColor,
+                      color: AppColors.primary,
                     ),
                   )
                 : const Text(
                     'SAVE',
                     style: TextStyle(
-                      color: primaryColor,
+                      color: AppColors.primary,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
           ),
         ],
       ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 12.0),
+      body: SmoothScrollView(
+        padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 16.0),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Select Dispenser Slot (4 Slots Grid)
-            _buildSectionLabel('ASSIGN DISPENSER SLOT'),
-            const SizedBox(height: 10),
-            Row(
-              children: List.generate(4, (index) {
-                final slotNum = index + 1;
-                final isOccupied = _occupiedSlots.contains(slotNum);
-                final isSelected = _selectedSlot == slotNum && !isOccupied;
+            AppCard(
+              lift: false,
+              padding: const EdgeInsets.all(20),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // Select Dispenser Slot (4 Slots Grid)
+                  _buildSectionLabel('ASSIGN DISPENSER SLOT'),
+                  const SizedBox(height: 10),
+                  Row(
+                    children: List.generate(4, (index) {
+                      final slotNum = index + 1;
+                      final isOccupied = _occupiedSlots.contains(slotNum);
+                      final isSelected = _selectedSlot == slotNum && !isOccupied;
 
-                final Color badgeBg = isOccupied
-                    ? Colors.grey.shade300
-                    : Colors.green.withValues(alpha: 0.15);
-                final Color badgeFg =
-                    isOccupied ? Colors.grey.shade700 : Colors.green.shade800;
+                      final Color badgeBg = isOccupied
+                          ? AppColors.border
+                          : AppColors.success.withValues(alpha: 0.14);
+                      final Color badgeFg =
+                          isOccupied ? AppColors.inkMuted : AppColors.success;
 
-                return Expanded(
-                  child: GestureDetector(
-                    onTap: (isOccupied || _loadingSlots)
-                        ? null
-                        : () => setState(() => _selectedSlot = slotNum),
-                    child: Opacity(
-                      opacity: isOccupied ? 0.6 : 1.0,
-                      child: Container(
-                        margin: EdgeInsets.only(right: index == 3 ? 0 : 8),
-                        padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 6),
-                        decoration: BoxDecoration(
-                          color: isOccupied
-                              ? Colors.grey.shade200
-                              : (isSelected
-                                  ? primaryColor.withValues(alpha: 0.1)
-                                  : lightBgColor),
-                          borderRadius: BorderRadius.circular(10),
-                          border: Border.all(
-                            color: isSelected ? primaryColor : Colors.transparent,
-                            width: 2,
-                          ),
-                        ),
-                        child: Column(
-                          children: [
-                            Text(
-                              'SLOT $slotNum',
-                              style: TextStyle(
-                                fontSize: 11,
-                                fontWeight: FontWeight.bold,
-                                color: isOccupied
-                                    ? Colors.grey.shade600
-                                    : (isSelected ? primaryColor : Colors.black87),
-                              ),
-                            ),
-                            const SizedBox(height: 6),
-                            Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                      return Expanded(
+                        child: GestureDetector(
+                          onTap: (isOccupied || _loadingSlots)
+                              ? null
+                              : () => setState(() => _selectedSlot = slotNum),
+                          child: Opacity(
+                            opacity: isOccupied ? 0.7 : 1.0,
+                            child: AnimatedContainer(
+                              duration: const Duration(milliseconds: 180),
+                              margin: EdgeInsets.only(right: index == 3 ? 0 : 8),
+                              padding: const EdgeInsets.symmetric(
+                                  vertical: 10, horizontal: 6),
                               decoration: BoxDecoration(
-                                color: badgeBg,
-                                borderRadius: BorderRadius.circular(10),
-                              ),
-                              child: Text(
-                                isOccupied ? 'In use' : 'Free',
-                                style: TextStyle(
-                                  fontSize: 10,
-                                  fontWeight: FontWeight.bold,
-                                  color: badgeFg,
+                                color: isOccupied
+                                    ? AppColors.fieldFill
+                                    : (isSelected
+                                        ? AppColors.primarySoft
+                                        : AppColors.fieldFill),
+                                borderRadius: BorderRadius.circular(12),
+                                border: Border.all(
+                                  color: isSelected
+                                      ? AppColors.primary
+                                      : AppColors.border,
+                                  width: isSelected ? 2 : 1,
                                 ),
                               ),
+                              child: Column(
+                                children: [
+                                  Text(
+                                    'SLOT $slotNum',
+                                    style: TextStyle(
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.bold,
+                                      color: isOccupied
+                                          ? AppColors.inkFaint
+                                          : (isSelected
+                                              ? AppColors.primaryDeep
+                                              : AppColors.ink),
+                                    ),
+                                  ),
+                                  const SizedBox(height: 6),
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal: 6, vertical: 2),
+                                    decoration: BoxDecoration(
+                                      color: badgeBg,
+                                      borderRadius: BorderRadius.circular(10),
+                                    ),
+                                    child: Text(
+                                      isOccupied ? 'In use' : 'Free',
+                                      style: TextStyle(
+                                        fontSize: 10,
+                                        fontWeight: FontWeight.bold,
+                                        color: badgeFg,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                      );
+                    }),
+                  ),
+                  if (!_loadingSlots && _selectedSlot == 0)
+                    const Padding(
+                      padding: EdgeInsets.only(top: 8),
+                      child: Text(
+                        'All slots are in use. Delete a medication to free a slot.',
+                        style: TextStyle(color: AppColors.danger, fontSize: 12),
+                      ),
+                    ),
+                  const SizedBox(height: 20),
+
+                  // Medication Name
+                  _buildSectionLabel('MEDICATION NAME'),
+                  const SizedBox(height: 6),
+                  TextField(
+                    controller: _nameController,
+                    style: const TextStyle(color: AppColors.ink, fontSize: 15),
+                    decoration: _buildInputDecoration(hintText: 'e.g. Lisinopril'),
+                  ),
+                  const SizedBox(height: 20),
+
+                  // Dosage & Form (Row)
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            _buildSectionLabel('DOSAGE'),
+                            const SizedBox(height: 6),
+                            TextField(
+                              controller: _dosageController,
+                              style: const TextStyle(
+                                  color: AppColors.ink, fontSize: 15),
+                              decoration: _buildInputDecoration(hintText: '10mg'),
                             ),
                           ],
                         ),
                       ),
+                      const SizedBox(width: 16),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            _buildSectionLabel('FORM'),
+                            const SizedBox(height: 6),
+                            TextField(
+                              controller: _formController,
+                              style: const TextStyle(
+                                  color: AppColors.ink, fontSize: 15),
+                              decoration: _buildInputDecoration(hintText: 'Tablet'),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 20),
+
+                  // Schedule Frequency
+                  _buildSectionLabel('SCHEDULE FREQUENCY'),
+                  const SizedBox(height: 6),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 14),
+                    decoration: BoxDecoration(
+                      color: AppColors.fieldFill,
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: AppColors.border),
                     ),
-                  ),
-                );
-              }),
-            ),
-            if (!_loadingSlots && _selectedSlot == 0)
-              const Padding(
-                padding: EdgeInsets.only(top: 8),
-                child: Text(
-                  'All slots are in use. Delete a medication to free a slot.',
-                  style: TextStyle(color: Colors.redAccent, fontSize: 12),
-                ),
-              ),
-            const SizedBox(height: 20),
-
-            // Medication Name
-            _buildSectionLabel('MEDICATION NAME'),
-            const SizedBox(height: 6),
-            TextField(
-              controller: _nameController,
-              style: const TextStyle(color: Colors.black87, fontSize: 15),
-              decoration: _buildInputDecoration(
-                hintText: 'e.g. Lisinopril',
-                fillColor: lightBgColor,
-              ),
-            ),
-            const SizedBox(height: 20),
-
-            // Dosage & Form (Row)
-            Row(
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      _buildSectionLabel('DOSAGE'),
-                      const SizedBox(height: 6),
-                      TextField(
-                        controller: _dosageController,
-                        style: const TextStyle(color: Colors.black87, fontSize: 15),
-                        decoration: _buildInputDecoration(
-                          hintText: '10mg',
-                          fillColor: lightBgColor,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(width: 16),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      _buildSectionLabel('FORM'),
-                      const SizedBox(height: 6),
-                      TextField(
-                        controller: _formController,
-                        style: const TextStyle(color: Colors.black87, fontSize: 15),
-                        decoration: _buildInputDecoration(
-                          hintText: 'Tablet',
-                          fillColor: lightBgColor,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 20),
-
-            // Schedule Frequency
-            _buildSectionLabel('SCHEDULE FREQUENCY'),
-            const SizedBox(height: 6),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 14),
-              decoration: BoxDecoration(
-                color: lightBgColor,
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: DropdownButtonHideUnderline(
-                child: DropdownButton<String>(
-                  value: _selectedFrequency,
-                  isExpanded: true,
-                  dropdownColor: Colors.white,
-                  iconEnabledColor: Colors.black54,
-                  icon: const Icon(Icons.keyboard_arrow_down),
-                  style: const TextStyle(
-                    color: Colors.black87,
-                    fontWeight: FontWeight.w500,
-                  ),
-                  items: _frequencies.map((String value) {
-                    return DropdownMenuItem<String>(
-                      value: value,
-                      child: Text(value),
-                    );
-                  }).toList(),
-                  onChanged: (newValue) {
-                    if (newValue != null) {
-                      setState(() {
-                        _selectedFrequency = newValue;
-                      });
-                    }
-                  },
-                ),
-              ),
-            ),
-            const SizedBox(height: 20),
-
-            // Reminder Time (pilih bebas)
-            _buildSectionLabel('REMINDER TIME'),
-            const SizedBox(height: 6),
-            InkWell(
-              onTap: _pickTime,
-              borderRadius: BorderRadius.circular(8),
-              child: Container(
-                width: double.infinity,
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
-                decoration: BoxDecoration(
-                  color: lightBgColor,
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Row(
-                  children: [
-                    const Icon(Icons.access_time_rounded, color: primaryColor, size: 20),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Text(
-                        _selectedTime.format(context),
+                    child: DropdownButtonHideUnderline(
+                      child: DropdownButton<String>(
+                        value: _selectedFrequency,
+                        isExpanded: true,
+                        dropdownColor: AppColors.surface,
+                        iconEnabledColor: AppColors.inkMuted,
+                        icon: const Icon(Icons.keyboard_arrow_down),
                         style: const TextStyle(
-                          color: Colors.black87,
-                          fontSize: 15,
-                          fontWeight: FontWeight.w600,
+                          color: AppColors.ink,
+                          fontWeight: FontWeight.w500,
                         ),
+                        items: _frequencies.map((String value) {
+                          return DropdownMenuItem<String>(
+                            value: value,
+                            child: Text(value),
+                          );
+                        }).toList(),
+                        onChanged: (newValue) {
+                          if (newValue != null) {
+                            setState(() {
+                              _selectedFrequency = newValue;
+                            });
+                          }
+                        },
                       ),
                     ),
-                    const Text(
-                      'Change',
-                      style: TextStyle(
-                        color: primaryColor,
-                        fontSize: 12,
-                        fontWeight: FontWeight.bold,
+                  ),
+                  const SizedBox(height: 20),
+
+                  // Reminder Time (pilih bebas)
+                  _buildSectionLabel('REMINDER TIME'),
+                  const SizedBox(height: 6),
+                  InkWell(
+                    onTap: _pickTime,
+                    borderRadius: BorderRadius.circular(12),
+                    child: Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 14, vertical: 14),
+                      decoration: BoxDecoration(
+                        color: AppColors.fieldFill,
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: AppColors.border),
+                      ),
+                      child: Row(
+                        children: [
+                          const Icon(Icons.access_time_rounded,
+                              color: AppColors.primary, size: 20),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Text(
+                              _selectedTime.format(context),
+                              style: const TextStyle(
+                                color: AppColors.ink,
+                                fontSize: 15,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                          const Text(
+                            'Change',
+                            style: TextStyle(
+                              color: AppColors.primary,
+                              fontSize: 12,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
             ),
-            const SizedBox(height: 24),
+            const SizedBox(height: 16),
 
             // AI Safety Insight Card
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(14.0),
-              decoration: BoxDecoration(
-                color: const Color(0xFFF8FAFC),
-                borderRadius: BorderRadius.circular(10),
-                border: Border.all(
-                  color: Colors.grey.shade200,
-                  width: 1,
-                ),
-              ),
+            AppCard(
+              lift: false,
+              padding: const EdgeInsets.all(16),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -537,12 +538,13 @@ class _AddMedicationPageState extends State<AddMedicationPage> {
                     children: [
                       const Row(
                         children: [
-                          Icon(Icons.auto_awesome, color: primaryColor, size: 16),
+                          Icon(Icons.auto_awesome,
+                              color: AppColors.primary, size: 16),
                           SizedBox(width: 6),
                           Text(
                             'AI SAFETY INSIGHT',
                             style: TextStyle(
-                              color: primaryColor,
+                              color: AppColors.primaryDeep,
                               fontWeight: FontWeight.bold,
                               fontSize: 11,
                             ),
@@ -553,8 +555,10 @@ class _AddMedicationPageState extends State<AddMedicationPage> {
                         onTap: _isAnalyzing ? null : _runAILogic,
                         child: Text(
                           _isAnalyzing ? 'Analyzing...' : 'Analyze with AI',
-                          style: const TextStyle(
-                            color: primaryColor,
+                          style: TextStyle(
+                            color: _isAnalyzing
+                                ? AppColors.inkFaint
+                                : AppColors.primary,
                             fontSize: 11,
                             fontWeight: FontWeight.bold,
                             decoration: TextDecoration.underline,
@@ -563,31 +567,39 @@ class _AddMedicationPageState extends State<AddMedicationPage> {
                       ),
                     ],
                   ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: 10),
                   if (_isAnalyzing)
                     const SizedBox(
                       height: 20,
                       width: 20,
                       child: CircularProgressIndicator(
                         strokeWidth: 2,
-                        color: primaryColor,
+                        color: AppColors.primary,
                       ),
                     )
                   else
-                    ConstrainedBox(
-                      constraints: const BoxConstraints(maxHeight: 220),
-                      child: Scrollbar(
-                        controller: _aiScroll,
-                        thumbVisibility: true,
-                        child: SingleChildScrollView(
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: AppColors.fieldFill,
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxHeight: 220),
+                        child: Scrollbar(
                           controller: _aiScroll,
-                          padding: const EdgeInsets.only(right: 8),
-                          child: SelectableText(
-                            _aiInsightText,
-                            style: const TextStyle(
-                              color: Colors.black87,
-                              fontSize: 13,
-                              height: 1.4,
+                          thumbVisibility: true,
+                          child: SingleChildScrollView(
+                            controller: _aiScroll,
+                            padding: const EdgeInsets.only(right: 8),
+                            child: SelectableText(
+                              _aiInsightText,
+                              style: const TextStyle(
+                                color: AppColors.ink,
+                                fontSize: 13,
+                                height: 1.4,
+                              ),
                             ),
                           ),
                         ),
@@ -608,25 +620,26 @@ class _AddMedicationPageState extends State<AddMedicationPage> {
       style: const TextStyle(
         fontSize: 11,
         fontWeight: FontWeight.bold,
-        color: Colors.black87,
+        color: AppColors.inkSoft,
         letterSpacing: 0.5,
       ),
     );
   }
 
-  InputDecoration _buildInputDecoration({
-    required String hintText,
-    required Color fillColor,
-  }) {
+  InputDecoration _buildInputDecoration({required String hintText}) {
     return InputDecoration(
       hintText: hintText,
-      hintStyle: const TextStyle(color: Colors.black54, fontSize: 14),
+      hintStyle: const TextStyle(color: AppColors.inkFaint, fontSize: 14),
       filled: true,
-      fillColor: fillColor,
+      fillColor: AppColors.fieldFill,
       contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(8),
-        borderSide: BorderSide.none,
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: const BorderSide(color: AppColors.border),
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: const BorderSide(color: AppColors.primary),
       ),
     );
   }

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'database_service.dart';
+import 'App_theme.dart';
 
 class AlarmScreen extends StatelessWidget {
   const AlarmScreen({super.key});
@@ -12,7 +13,7 @@ class AlarmScreen extends StatelessWidget {
     final slotInfo = parts.length > 1 ? parts[1] : '';
 
     return Scaffold(
-      backgroundColor: const Color(0xFF0B1120),
+      backgroundColor: AppColors.bg,
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 40.0),
@@ -24,21 +25,21 @@ class AlarmScreen extends StatelessWidget {
                   const SizedBox(height: 20),
                   Container(
                     padding: const EdgeInsets.all(20),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF00B4D8).withValues(alpha: 0.2),
+                    decoration: const BoxDecoration(
+                      color: AppColors.primarySoft,
                       shape: BoxShape.circle,
                     ),
                     child: const Icon(
                       Icons.alarm_on_rounded,
                       size: 80,
-                      color: Color(0xFF00B4D8),
+                      color: AppColors.primary,
                     ),
                   ),
                   const SizedBox(height: 24),
                   const Text(
                     'SMART DISPENSE ALARM',
                     style: TextStyle(
-                      color: Color(0xFF00B4D8),
+                      color: AppColors.primaryDeep,
                       fontSize: 14,
                       fontWeight: FontWeight.bold,
                       letterSpacing: 2,
@@ -49,7 +50,7 @@ class AlarmScreen extends StatelessWidget {
                     medName,
                     textAlign: TextAlign.center,
                     style: const TextStyle(
-                      color: Colors.white,
+                      color: AppColors.ink,
                       fontSize: 32,
                       fontWeight: FontWeight.bold,
                     ),
@@ -58,7 +59,7 @@ class AlarmScreen extends StatelessWidget {
                   Text(
                     slotInfo,
                     style: const TextStyle(
-                      color: Colors.white70,
+                      color: AppColors.inkSoft,
                       fontSize: 18,
                     ),
                   ),
@@ -69,30 +70,35 @@ class AlarmScreen extends StatelessWidget {
                   SizedBox(
                     width: double.infinity,
                     height: 56,
-                    child: ElevatedButton.icon(
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFF00B4D8),
-                        foregroundColor: Colors.white,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(16),
+                    child: HoverScale(
+                      hoverScale: 1.02,
+                      child: ElevatedButton.icon(
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: AppColors.primary,
+                          foregroundColor: AppColors.onPrimary,
+                          elevation: 0,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(16),
+                          ),
                         ),
-                      ),
-                      onPressed: () async {
-                        // Log the dose so caregivers are not alerted for a missed dose
-                        if (slotInfo != 'Test') {
-                          try {
-                            await DatabaseService().addPillLog(
-                              medicationName: medName,
-                              status: 'TAKEN',
-                            );
-                          } catch (_) {}
-                        }
-                        if (context.mounted) Navigator.pop(context);
-                      },
-                      icon: const Icon(Icons.check_circle_rounded, size: 28),
-                      label: const Text(
-                        'TAKE DOSE NOW',
-                        style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                        onPressed: () async {
+                          // Log the dose so caregivers are not alerted for a missed dose
+                          if (slotInfo != 'Test') {
+                            try {
+                              await DatabaseService().addPillLog(
+                                medicationName: medName,
+                                status: 'TAKEN',
+                              );
+                            } catch (_) {}
+                          }
+                          if (context.mounted) Navigator.pop(context);
+                        },
+                        icon: const Icon(Icons.check_circle_rounded, size: 28),
+                        label: const Text(
+                          'TAKE DOSE NOW',
+                          style: TextStyle(
+                              fontSize: 16, fontWeight: FontWeight.bold),
+                        ),
                       ),
                     ),
                   ),
@@ -103,7 +109,8 @@ class AlarmScreen extends StatelessWidget {
                     },
                     child: const Text(
                       'Dismiss Alarm',
-                      style: TextStyle(color: Colors.white60, fontSize: 14),
+                      style:
+                          TextStyle(color: AppColors.inkMuted, fontSize: 14),
                     ),
                   ),
                 ],
