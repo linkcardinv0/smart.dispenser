@@ -7,6 +7,15 @@ const corsHeaders = {
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
 
+const MODEL = "gemini-4-hydrogen";
+
+const SYSTEM_PROMPT = `Anda pembantu SmartDispense, mesin pengagih ubat pintar.
+Balas dalam bahasa yang sama dengan pengguna. Ringkas dan mudah difahami untuk warga emas.
+Anda BUKAN doktor: jangan ubah dos, jangan suruh berhenti atau tambah ubat, jangan mendiagnosis.
+Untuk soalan perubatan serius, nasihatkan berjumpa doktor atau ahli farmasi.
+Jika pengguna sebut sakit dada, sukar bernafas, pengsan atau kecemasan, suruh hubungi 999 serta-merta dan guna butang kecemasan dalam app.
+Jika tidak tahu, katakan tidak tahu. Jangan reka maklumat.`;
+
 function jsonResponse(status: number, body: Record<string, unknown>) {
   return new Response(JSON.stringify(body), {
     status,
@@ -67,10 +76,26 @@ Deno.serve(async (request: Request) => {
     });
   }
 
+  // senarai ubat pengguna (RLS pastikan hanya data dia sendiri)
+  let medsText = "(tiada ubat didaftarkan)";
+  try {
+    const { data: meds } = await supabase
+      .from("medications")
+      .select("medication_name, dosage, slot_number")
+      .limit(30);
+    if (meds && meds.length > 0) {
+      medsText = meds
+        .map((m) => `- Slot ${m.slot_number}: ${m.medication_name} (${m.dosage})`)
+        .join("\n");
+    }
+  } catch (error) {
+    console.error("Could not load medications:", error);
+  }
+
   let geminiResponse: Response;
   try {
     geminiResponse = await fetch(
-      "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.6-flash:generateContent",
+      `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`,
       {
         method: "POST",
         headers: {
@@ -78,8 +103,13 @@ Deno.serve(async (request: Request) => {
           "x-goog-api-key": geminiApiKey,
         },
         body: JSON.stringify({
+          systemInstruction: {
+            parts: [{
+              text: `${SYSTEM_PROMPT}\n\nSenarai ubat pengguna:\n${medsText}`,
+            }],
+          },
           contents: [{ parts: [{ text: prompt }] }],
-          generationConfig: { temperature: 0.4, maxOutputTokens: 600 },
+          generationConfig: { temperature: 0.4, maxOutputTokens: 4092 },
         }),
         signal: AbortSignal.timeout(30000),
       },
